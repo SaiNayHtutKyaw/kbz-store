@@ -73,41 +73,54 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 #login .btn{width:100%;background:var(--blue);color:#fff;padding:12px;font-size:16px}
 #lerr{color:#b3261e;min-height:20px;margin-top:10px;font-size:13px}
 
-/* ---------- phone layout: each item becomes a card ---------- */
+/* ---------- phone layout: compact cards ---------- */
+.fab{display:none}
+#sync{color:var(--muted);font-size:12px;font-weight:500;margin-left:8px}
 @media(max-width:700px){
-  header{padding:11px 12px;gap:8px}
+  header{padding:10px 12px;gap:8px}
   header h1{font-size:16px}
-  header small{display:none}
-  .btn{padding:8px 11px;font-size:13px}
-  main{padding:10px 10px 50px}
-  .searchbox input{font-size:16px;padding:13px 44px}
-  .ftoggle{display:flex}
-  .fgrid{display:none;margin-top:12px;grid-template-columns:1fr 1fr;gap:10px}
+  header small,#addBtn,.ltxt{display:none}
+  .btn{padding:8px 12px;font-size:14px}
+  main{padding:0 10px 90px}
+  .searchbox{position:sticky;top:50px;z-index:15;background:var(--bg);margin:0;padding:10px 0 8px}
+  .searchbox .ico{top:calc(50% + 1px)}
+  .searchbox .clr{top:calc(50% + 1px)}
+  .searchbox input{font-size:16px;padding:13px 44px;border-radius:12px}
+  .filters{padding:10px 12px;border-radius:12px;margin-bottom:6px}
+  .ftoggle{display:flex;font-size:14px}
+  .fgrid{display:none;margin-top:10px;grid-template-columns:1fr 1fr;gap:10px}
   .fgrid.open{display:grid}
   .fgrid select{width:100%;min-width:0;font-size:16px}
   .fgrid label.chk{grid-column:1/-1;padding-bottom:0}
   .fgrid .btn{grid-column:1/-1;margin-left:0}
+  .count{font-size:13px;margin:4px 2px 8px;color:var(--muted);font-weight:600}
   .wrap{max-height:none;overflow:visible;background:transparent;box-shadow:none;min-height:0}
   table{min-width:0;display:block}
   thead{display:none}
   tbody{display:block}
-  tbody tr,tbody tr:nth-child(even){display:grid;grid-template-columns:1fr 1fr;gap:3px 12px;background:#fff;border-radius:12px;box-shadow:0 1px 6px rgba(31,56,100,.12);padding:12px;margin-bottom:10px}
+  tbody tr,tbody tr:nth-child(even){display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(31,56,100,.12);padding:12px 12px 10px;margin-bottom:8px}
   tbody tr:hover{background:#fff}
-  tbody td{display:block;border:0;padding:3px 0;min-height:24px}
+  tbody td{display:block;border:0;padding:0;min-height:0}
   td:empty{display:none}
-  td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:600}
-  td:nth-child(1){order:1;font-size:12px}
-  td:nth-child(2){order:2;text-align:right;font-size:12px;color:var(--muted)}
-  td:nth-child(3){order:3;grid-column:1/-1;font-size:16px;font-weight:600;line-height:1.5}
-  td:nth-child(4){order:4;grid-column:1/-1;color:var(--muted)}
+  td:nth-child(3){order:1;flex:0 0 100%;font-size:17px;font-weight:600;line-height:1.55;margin-bottom:2px}
+  td:nth-child(1){order:2;font-size:12px}
+  td:nth-child(2){order:3;font-size:11px;background:#eef2f7;color:var(--muted);border-radius:999px;padding:2px 9px}
+  td:nth-child(4){order:4;font-size:12px;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
   td:nth-child(5){order:5;font-size:12px;color:var(--muted)}
-  td:nth-child(6){order:6;text-align:left;font-size:17px}
-  td:nth-child(7){order:7;text-align:left;font-size:17px}
-  td:nth-child(8){order:8;text-align:left}
-  td:nth-child(9){order:9;font-size:12px}
-  td:nth-child(10){order:10;grid-column:1/-1;font-size:13px;color:var(--muted)}
-  td.num.miss{background:var(--warn);border-radius:6px;padding:3px 6px}
+  td:nth-child(6),td:nth-child(7),td:nth-child(8){margin-top:6px;border-radius:10px;padding:7px 12px;font-size:18px;text-align:left;flex:1 1 calc(50% - 6px);min-width:0}
+  tbody tr::before{content:"";order:6;flex:0 0 100%;height:0}
+  td:nth-child(6){order:7}
+  td:nth-child(7){order:8}
+  td:nth-child(8){order:9}
+  td.num{background:#eef7ee;color:var(--green)}
+  td.num.miss{background:#fff;border:1px dashed #cdd6e2;color:#9aa6b8;font-weight:500}
+  td.num.cost{background:#f3f3f3;color:#555}
+  td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
+  td:nth-child(5)[data-l]::before,td:nth-child(9)[data-l]::before{display:none}
+  td:nth-child(10){order:11;flex:0 0 100%;font-size:13px;color:var(--muted);margin-top:4px}
+  td:nth-child(9){order:10;flex:0 0 100%;font-size:11px;color:#9aa6b8;text-align:right;margin-top:2px}
   td .cell-in{font-size:16px;padding:9px}
+  .fab{display:flex;position:fixed;right:16px;bottom:18px;width:56px;height:56px;border-radius:50%;border:0;background:#f4b400;color:#1b2433;font-size:30px;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:30}
   .g{grid-template-columns:1fr}
   dialog input,dialog select{font-size:16px}
 }
@@ -117,7 +130,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 <header>
   <h1>KBZ STORE<small>Item &amp; Price List</small></h1>
   <button class="btn primary" id="addBtn">+ Add item</button>
-  <button class="btn" id="lockBtn" title="Sign out">&#128274; Lock</button>
+  <button class="btn" id="lockBtn" title="Sign out">&#128274;<span class="ltxt"> Lock</span></button>
 </header>
 <main>
   <div class="searchbox">
@@ -145,7 +158,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     </div>
   </div>
 
-  <div class="count" id="count">Loading…</div>
+  <div class="count"><span id="count">Loading…</span><span id="sync"></span></div>
   <div class="wrap" id="wrap">
     <table>
       <thead><tr>
@@ -180,6 +193,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   </form>
 </dialog>
 
+<button class="fab" id="fab" title="Add item">+</button>
 <div id="login">
   <form class="card" id="loginForm">
     <h2>KBZ STORE</h2>
@@ -219,8 +233,9 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 
   // The PIN lives only in memory: refreshing, closing or leaving the page asks for it again.
   var pin = '', role = '';
+  var pending = 0, lastSig = '', lastCats = '', POLL_MS = 30000;   // background check every 30 s
   function showLogin(msg){
-    pin = ''; role = '';
+    pin = ''; role = ''; pending = 0;
     $('login').style.display='flex'; $('lerr').textContent = msg||''; $('pin').value=''; $('pin').focus();
   }
   function lockNow(msg){ items=[]; view=[]; $('tb').innerHTML=''; $('count').textContent=''; showLogin(msg||''); }
@@ -255,6 +270,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       items = d.items.map(function(a){ a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' ')); return a; });
       cats = d.cats || [];
       buildCats(); buildCatSelect(); apply();
+      lastSig = JSON.stringify(d.items); lastCats = JSON.stringify(cats); stamp();
     });
   }
 
@@ -362,14 +378,14 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     }
     if(f==='name' && v===''){ toast('Name cannot be empty.', true); refreshRow(tr,a); return; }
     a[F[f]] = v; a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' '));
-    refreshRow(tr,a); tr.style.opacity='.55';
+    refreshRow(tr,a); tr.style.opacity='.55'; pending++;
     call('updateCell', [a[F.row], a[F.code], f, v], function(res){
-      tr.style.opacity='';
+      pending = Math.max(0,pending-1); tr.style.opacity='';
       if(res && res.updated!==undefined) a[F.updated]=res.updated;
       refreshRow(tr,a); toast('Saved');
       if(f==='category') buildCats();
     }, function(e){
-      tr.style.opacity=''; a[F[f]]=old; refreshRow(tr,a);
+      pending = Math.max(0,pending-1); tr.style.opacity=''; a[F[f]]=old; refreshRow(tr,a);
       toast(e&&e.message?e.message:'Could not save', true);
     });
   }
@@ -393,6 +409,28 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       items.push(a); buildCats();
       $('q').value = a[F.code]; apply(); toast('Added '+a[F.code]);
     }, function(err){ $('nSave').disabled=false; toast(err&&err.message?err.message:'Could not add', true); });
+  }
+
+  /* ---------- automatic updates ---------- */
+  function stamp(){ var d=new Date(); $('sync').textContent='· updated '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
+  function busy(){
+    var ae = document.activeElement;
+    return pending>0 || $('dlg').open || (ae && ae.classList && ae.classList.contains('cell-in'));
+  }
+  function silentRefresh(){
+    if(!pin || document.hidden || busy()) return;
+    call('getData', [], function(d){
+      if(!pin || busy()) return;
+      stamp();
+      var sg = JSON.stringify(d.items), cg = JSON.stringify(d.cats||[]);
+      if(sg===lastSig && cg===lastCats) return;               // nothing changed: leave the screen alone
+      lastSig = sg; lastCats = cg;
+      var keep = shown;
+      items = d.items.map(function(a){ a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' ')); return a; });
+      cats = d.cats || [];
+      buildCats(); buildCatSelect(); apply();
+      while(shown<keep && shown<view.length) render();        // keep the same number of rows on screen
+    }, function(){});                                          // ignore network hiccups
   }
 
   /* ---------- events ---------- */
@@ -427,6 +465,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
        window.innerHeight+window.scrollY>=document.body.offsetHeight-300) render();
   });
   $('addBtn').addEventListener('click', openAdd);
+  $('fab').addEventListener('click', openAdd);
   $('nCancel').addEventListener('click', function(){ $('dlg').close(); });
   $('addForm').addEventListener('submit', saveAdd);
   document.addEventListener('keydown', function(e){
@@ -436,8 +475,10 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   document.addEventListener('visibilitychange', function(){
     if(document.hidden){ hiddenAt = Date.now(); }
     else if(pin && hiddenAt && Date.now()-hiddenAt > AWAY_LOCK_MS){ lockNow('Locked after being away. Enter your PIN again.'); }
+    else if(pin){ silentRefresh(); }
   });
   showLogin('');                                         // always ask for the PIN when the page opens
+  setInterval(silentRefresh, POLL_MS);
 })();
 </script>
 </body>
