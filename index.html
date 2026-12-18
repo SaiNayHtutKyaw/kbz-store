@@ -51,7 +51,18 @@ td.upd{color:var(--muted);white-space:nowrap;font-size:12px}
 td[data-f="buydate"]{white-space:nowrap}
 .ro td[data-f]{cursor:default}
 .ro td[data-f]:hover{outline:none}
-.ro #addBtn,.ro .fab{display:none!important}
+.ro #addBtn,.ro .fab,.ro #bulkBtn{display:none!important}
+#bulkDlg .opts{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 10px}
+#bulkDlg .opts label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text);font-weight:500;margin:0}
+#bulkDlg .opts input{width:auto}
+#bulkDlg .scope{background:#eef2f7;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+#bulkDlg .prev{border:1px solid var(--line);border-radius:10px;margin-top:12px;font-size:13px;max-height:200px;overflow:auto}
+#bulkDlg .prev div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 10px;padding:6px 10px;border-bottom:1px solid #eef1f6}
+#bulkDlg .prev{overflow-x:hidden}
+#bulkDlg .prev b{white-space:normal}
+#bulkDlg .prev b{color:var(--green)}
+#bulkDlg .undo{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+#bulkDlg .undo .btn{border:1px solid var(--line);margin-top:6px}
 #roleTag{display:none;background:#ffffff26;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
 .ro #roleTag{display:inline-block}
 mark{background:#ffe58a;border-radius:3px;padding:0 1px}
@@ -168,6 +179,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       </label>
       <label class="chk"><input type="checkbox" id="missing"> Missing price only</label>
       <label class="chk" id="costLbl" style="display:none"><input type="checkbox" id="showCost"> Show purchase price &amp; date</label>
+      <button class="btn" id="bulkBtn" type="button">% Bulk price update</button>
       <button class="btn" id="reload" type="button" title="Reload from the sheet">&#8635; Refresh</button>
     </div>
   </div>
@@ -213,6 +225,32 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       <button type="button" class="btn" id="nCancel">Cancel</button>
       <button type="submit" class="btn primary" id="nSave">Save item</button>
     </div>
+  </form>
+</dialog>
+
+<dialog id="bulkDlg">
+  <form id="bulkForm" method="dialog">
+    <h2>Bulk price update</h2>
+    <div class="scope" id="bScope"></div>
+    <label>Change these prices</label>
+    <div class="opts">
+      <label><input type="checkbox" id="bRetail" checked> Retail</label>
+      <label><input type="checkbox" id="bWho" checked> Wholesale</label>
+      <label><input type="checkbox" id="bCost"> Purchase price</label>
+    </div>
+    <div class="g">
+      <div><label>Change by</label>
+        <select id="bMode"><option value="percent">Percent (%)</option><option value="amount">Amount (Ks)</option></select></div>
+      <div><label>Value (use minus to reduce)</label><input id="bVal" inputmode="decimal" placeholder="e.g. 5 or -3"></div>
+      <div class="full"><label>Round new price to the nearest</label>
+        <select id="bRound"><option value="1">1</option><option value="10">10</option><option value="50">50</option><option value="100" selected>100</option><option value="500">500</option><option value="1000">1,000</option></select></div>
+    </div>
+    <div class="prev" id="bPrev"></div>
+    <div class="row">
+      <button type="button" class="btn" id="bCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="bApply">Apply</button>
+    </div>
+    <div class="undo" id="bUndo" style="display:none"></div>
   </form>
 </dialog>
 
@@ -441,11 +479,75 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     }, function(err){ $('nSave').disabled=false; toast(err&&err.message?err.message:'Could not add', true); });
   }
 
+  /* ---------- bulk price update ---------- */
+  var BF = {retail:'retail', wholesale:'wholesale', cost:'cost'};
+  function bCalc(old, mode, val, rnd){
+    var n = mode==='percent' ? old*(1+val/100) : old+val;
+    return Math.max(0, Math.round(n/rnd)*rnd);
+  }
+  function bFields(){ var f=[]; if($('bRetail').checked) f.push('retail'); if($('bWho').checked) f.push('wholesale'); if($('bCost').checked) f.push('cost'); return f; }
+  function bPreview(){
+    var f = bFields(), mode = $('bMode').value, val = parseFloat(String($('bVal').value).replace(/,/g,'')), rnd = Number($('bRound').value);
+    var ok = f.length && isFinite(val) && val!==0 && !(mode==='percent' && val<=-100);
+    var h = '', n = 0, shownN = 0, prices = 0;
+    if(ok){
+      view.forEach(function(a){
+        var changed = [];
+        f.forEach(function(k){ var cur=a[F[k]]; if(cur===''||cur==null) return; var nv=bCalc(Number(cur),mode,val,rnd); if(nv!==Number(cur)){ changed.push(k.charAt(0).toUpperCase()+k.slice(1)+' '+fmt(cur)+' → '+fmt(nv)); prices++; } });
+        if(changed.length){ n++; if(shownN<5){ shownN++; h += '<div><span>'+esc(a[F.name])+' <small style="color:#7a8699">'+esc(a[F.code])+'</small></span><b>'+changed.join(' · ')+'</b></div>'; } }
+      });
+      h = n ? h + (n>shownN?'<div><span>…and '+(n-shownN).toLocaleString()+' more item(s)</span></div>':'') : '<div><span>No prices would change (items without a price are skipped).</span></div>';
+    } else h = '<div><span>Type a value to see a preview.</span></div>';
+    $('bPrev').innerHTML = h; $('bApply').disabled = !(ok && n);
+    $('bApply').textContent = ok && n ? 'Apply to '+n.toLocaleString()+' item'+(n===1?'':'s') : 'Apply';
+  }
+  function bUndoInfo(){
+    var box = $('bUndo'); box.style.display='none';
+    call('lastBulkInfo', [], function(i){
+      if(!i){ return; }
+      box.innerHTML = 'Last bulk update: '+i.items.toLocaleString()+' items, '+i.time+'<br><button type="button" class="btn" id="bUndoBtn">Undo last bulk update</button>';
+      box.style.display='block';
+      $('bUndoBtn').addEventListener('click', function(){
+        if(!confirm('Put back the old prices of the last bulk update ('+i.items+' items)? Prices someone changed since then are left alone.')) return;
+        this.disabled = true;
+        call('undoLastBulk', [], function(r){
+          $('bulkDlg').close(); load();
+          toast('Restored '+r.restored+' price(s)'+(r.skipped?', left '+r.skipped+' that were changed since':''));
+        }, function(e){ toast(e&&e.message?e.message:'Could not undo', true); });
+      });
+    }, function(){});
+  }
+  function openBulk(){
+    if(role!=='owner') return;
+    var f = [];
+    if(curCat!=='ALL') f.push('category '+curCat);
+    if($('q').value.trim()) f.push('search "'+$('q').value.trim()+'"');
+    if($('missing').checked) f.push('missing price only');
+    $('bScope').innerHTML = view.length
+      ? 'This will change <b>'+view.length.toLocaleString()+' item'+(view.length===1?'':'s')+'</b> now on screen'+(f.length?' ('+esc(f.join(', '))+')':' (everything — no filter set)')+'.<br><small>Tip: choose a Category, or type a word like YGN in the search box first.</small>'
+      : 'No items on screen. Close this, then choose a category or search first.';
+    $('bVal').value=''; bPreview(); bUndoInfo();
+    $('bulkDlg').showModal(); $('bVal').focus();
+  }
+  function applyBulk(e){
+    e.preventDefault();
+    var f = bFields(), mode = $('bMode').value, val = parseFloat(String($('bVal').value).replace(/,/g,'')), rnd = Number($('bRound').value);
+    if(!view.length || !f.length || !isFinite(val) || val===0) return;
+    var label = (val>0?'+':'')+val+(mode==='percent'?'%':' Ks');
+    if(!confirm('Change '+f.join(' + ')+' by '+label+' for '+view.length.toLocaleString()+' item(s)?\n\nYou can undo this from the same window.')) return;
+    var targets = view.map(function(a){ return [a[F.row], a[F.code]]; });
+    $('bApply').disabled = true;
+    call('bulkPriceUpdate', [targets, {fields:f, mode:mode, value:val, round:rnd}], function(r){
+      $('bulkDlg').close(); load();
+      toast('Updated '+r.prices+' price(s) on '+r.rows+' item(s)'+(r.mismatched?'. '+r.mismatched+' skipped (sheet changed) – press Refresh':''));
+    }, function(err){ $('bApply').disabled=false; toast(err&&err.message?err.message:'Could not update', true); });
+  }
+
   /* ---------- automatic updates ---------- */
   function stamp(){ var d=new Date(); $('sync').textContent='· updated '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
   function busy(){
     var ae = document.activeElement;
-    return pending>0 || $('dlg').open || (ae && ae.classList && ae.classList.contains('cell-in'));
+    return pending>0 || $('dlg').open || $('bulkDlg').open || (ae && ae.classList && ae.classList.contains('cell-in'));
   }
   function silentRefresh(){
     if(!pin || document.hidden || busy()) return;
@@ -496,6 +598,11 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
        window.innerHeight+window.scrollY>=document.body.offsetHeight-300) render();
   });
   $('addBtn').addEventListener('click', openAdd);
+  $('bulkBtn').addEventListener('click', openBulk);
+  $('bulkForm').addEventListener('submit', applyBulk);
+  $('bCancel').addEventListener('click', function(){ $('bulkDlg').close(); });
+  ['bRetail','bWho','bCost','bMode','bRound'].forEach(function(id){ $(id).addEventListener('change', bPreview); });
+  $('bVal').addEventListener('input', bPreview);
   $('fab').addEventListener('click', openAdd);
   $('nCancel').addEventListener('click', function(){ $('dlg').close(); });
   $('addForm').addEventListener('submit', saveAdd);
