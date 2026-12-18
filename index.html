@@ -51,7 +51,10 @@ td.upd{color:var(--muted);white-space:nowrap;font-size:12px}
 td[data-f="buydate"]{white-space:nowrap}
 .ro td[data-f]{cursor:default}
 .ro td[data-f]:hover{outline:none}
-.ro #addBtn,.ro .fab,.ro #bulkBtn{display:none!important}
+.ro #addBtn,.ro .fab,.ro #bulkBtn,.ro .delc,.ro .delh{display:none!important}
+.delb{background:none;border:0;color:#c0392b;font-size:13px;padding:4px 6px;border-radius:6px}
+.delb:hover{background:#fdecea}
+td.delc{text-align:center;width:1%}
 #bulkDlg .opts{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 10px}
 #bulkDlg .opts label{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--text);font-weight:500;margin:0}
 #bulkDlg .opts input{width:auto}
@@ -136,6 +139,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   td:nth-child(7){order:9;font-size:16px}
   td:nth-child(6){order:10;margin-top:6px;border-radius:10px;padding:7px 12px;font-size:15px;background:#f3f3f3;color:#555;flex:1 1 calc(50% - 6px);min-width:0}
   td:nth-child(8){order:11;flex:0 0 100%;font-size:12px;color:var(--muted);margin-top:2px}
+  td.delc{order:13;flex:0 0 100%;text-align:right;width:auto;margin-top:2px}
   td:nth-child(11){order:12;flex:0 0 100%;font-size:13px;color:var(--muted);margin-top:4px}
   td.num{background:#eef7ee;color:var(--green)}
   td.num.miss{background:#fff;border:1px dashed #cdd6e2;color:#9aa6b8;font-weight:500}
@@ -178,6 +182,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
         </select>
       </label>
       <label class="chk"><input type="checkbox" id="missing"> Missing price only</label>
+      <label class="chk"><input type="checkbox" id="dupOnly"> Duplicates only</label>
       <label class="chk" id="costLbl" style="display:none"><input type="checkbox" id="showCost"> Show purchase price &amp; date</label>
       <button class="btn" id="bulkBtn" type="button">% Bulk price update</button>
       <button class="btn" id="reload" type="button" title="Reload from the sheet">&#8635; Refresh</button>
@@ -199,6 +204,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
         <th style="text-align:right">Retail<small>လက်လီ</small></th>
         <th style="text-align:right">Wholesale<small>လက်ကား</small></th>
         <th>Notes<small>မှတ်ချက်</small></th>
+        <th class="delh"></th>
       </tr></thead>
       <tbody id="tb"></tbody>
     </table>
@@ -277,6 +283,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   F.pricedate = F.updated;                               // 'Price date' column in the sheet
 
   function norm(s){ return String(s==null?'':s).normalize('NFC').replace(/[\u200b\u200c\u200d\ufeff]/g,'').toLowerCase(); }
+  function dupKey(a){ function n(x){ return norm(x).replace(/\s+/g,' ').trim(); } return n(a[F.category])+'|'+n(a[F.name])+'|'+n(a[F.details]); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
   function fmt(n){ return n===''||n==null ? '' : Number(n).toLocaleString('en-US'); }
@@ -358,10 +365,12 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     var q = norm($('q').value).trim();
     var tokens = q ? q.split(/\s+/) : [];
     rx = tokens.length ? new RegExp('('+tokens.map(escRe).join('|')+')','gi') : null;
-    var onlyMiss = $('missing').checked;
+    var onlyMiss = $('missing').checked, onlyDup = $('dupOnly').checked, dupSet = null;
+    if(onlyDup){ var cnt = {}; dupSet = {}; items.forEach(function(a){ var k=dupKey(a); cnt[k]=(cnt[k]||0)+1; }); Object.keys(cnt).forEach(function(k){ if(cnt[k]>1) dupSet[k]=1; }); }
     view = items.filter(function(a){
       if(curCat!=='ALL' && a[F.category]!==curCat) return false;
       if(onlyMiss && (a[F.retail]!==''||a[F.wholesale]!=='')) return false;
+      if(onlyDup && !dupSet[dupKey(a)]) return false;
       for(var i=0;i<tokens.length;i++){ if(a._s.indexOf(tokens[i])<0) return false; }
       return true;
     });
@@ -375,7 +384,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     $('count').textContent = view.length.toLocaleString()+' item'+(view.length===1?'':'s')+' found';
     $('empty').style.display = view.length ? 'none':'block';
     $('clr').style.display = $('q').value ? 'block':'none';
-    var n = (curCat!=='ALL') + (onlyMiss?1:0) + (s!=='sheet'?1:0);
+    var n = (curCat!=='ALL') + (onlyMiss?1:0) + (onlyDup?1:0) + (s!=='sheet'?1:0);
     $('fcount').textContent = n ? '('+n+' active)' : '';
   }
 
@@ -393,7 +402,8 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       '<td data-f="pricedate" data-l="Price date" class="upd">'+esc(a[F.updated])+'</td>'+
       '<td data-f="retail" data-l="Retail" class="num'+(rm?' miss':'')+'">'+(rm?'—':fmt(a[F.retail]))+'</td>'+
       '<td data-f="wholesale" data-l="Wholesale" class="num'+(wm?' miss':'')+'">'+(wm?'—':fmt(a[F.wholesale]))+'</td>'+
-      '<td data-f="notes" data-l="Notes">'+hl(a[F.notes])+'</td></tr>';
+      '<td data-f="notes" data-l="Notes">'+hl(a[F.notes])+'</td>'+
+      '<td class="delc"><button type="button" class="delb" title="Delete this item">&#128465; Delete</button></td></tr>';
   }
   function render(){
     var end = Math.min(shown+PAGE, view.length), h = '';
@@ -571,6 +581,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   $('clr').addEventListener('click', function(){ $('q').value=''; apply(); $('q').focus(); });
   $('cat').addEventListener('change', function(){ curCat=this.value; apply(); });
   $('missing').addEventListener('change', apply);
+  $('dupOnly').addEventListener('change', apply);
   $('sort').addEventListener('change', apply);
   $('ftoggle').addEventListener('click', function(){ $('fgrid').classList.toggle('open'); });
   function setCostVisible(){
@@ -587,6 +598,18 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   $('more').addEventListener('click', render);
   $('reload').addEventListener('click', load);
   $('tb').addEventListener('click', function(e){
+    var db = e.target.closest('.delb');
+    if(db){
+      if(role!=='owner') return;
+      var a = view[+db.closest('tr').getAttribute('data-i')];
+      if(!confirm('Delete this item?\n\n'+a[F.code]+'  '+a[F.name]+(a[F.details]?' ('+a[F.details]+')':'')+'\n\nA copy is kept in the "Deleted Items" tab of the sheet.')) return;
+      db.disabled = true;
+      call('deleteItem', [a[F.row], a[F.code]], function(){
+        items = items.filter(function(x){ return x!==a; }); lastSig=''; buildCats(); apply(); toast('Deleted '+a[F.code]);
+        load();
+      }, function(err){ db.disabled=false; toast(err&&err.message?err.message:'Could not delete', true); });
+      return;
+    }
     if(role!=='owner') return;                                  // view-only: nothing to edit
     var td=e.target.closest('td[data-f]'); if(!td || td.querySelector('input,select')) return; startEdit(td);
   });
