@@ -283,7 +283,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   F.pricedate = F.updated;                               // 'Price date' column in the sheet
 
   function norm(s){ return String(s==null?'':s).normalize('NFC').replace(/[\u200b\u200c\u200d\ufeff]/g,'').toLowerCase(); }
-  function dupKey(a){ function n(x){ return norm(x).replace(/\s+/g,' ').trim(); } return n(a[F.category])+'|'+n(a[F.name])+'|'+n(a[F.details]); }
+  function dupKey(a){ return norm(a[F.name]).replace(/\s+/g,' ').trim(); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
   function fmt(n){ return n===''||n==null ? '' : Number(n).toLocaleString('en-US'); }
