@@ -51,7 +51,14 @@ td.upd{color:var(--muted);white-space:nowrap;font-size:12px}
 td[data-f="buydate"]{white-space:nowrap}
 .ro td[data-f]{cursor:default}
 .ro td[data-f]:hover{outline:none}
-.ro #addBtn,.ro .fab,.ro #bulkBtn,.ro .delc,.ro .delh{display:none!important}
+.ro #addBtn,.ro .fab,.ro #bulkBtn,.ro .delc,.ro .delh,.ro .rsel,.ro #selAll{display:none!important}
+.rsel,#selAll{width:18px;height:18px;margin:0 6px 0 0;vertical-align:middle;accent-color:var(--blue)}
+tr.picked{background:#fff8e1}
+#selInfo{margin-left:8px;color:var(--navy);font-weight:600}
+#selInfo a{color:var(--blue);cursor:pointer;font-weight:500;margin-left:6px}
+#bulkDlg .scopeopt{display:flex;flex-direction:column;gap:6px;margin-bottom:10px}
+#bulkDlg .scopeopt label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text);font-weight:500;margin:0}
+#bulkDlg .scopeopt input{width:auto}
 .delb{background:none;border:0;color:#c0392b;font-size:13px;padding:4px 6px;border-radius:6px}
 .delb:hover{background:#fdecea}
 td.delc{text-align:center;width:1%}
@@ -184,16 +191,16 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       <label class="chk"><input type="checkbox" id="missing"> Missing price only</label>
       <label class="chk"><input type="checkbox" id="dupOnly"> Duplicates only</label>
       <label class="chk" id="costLbl" style="display:none"><input type="checkbox" id="showCost"> Show purchase price &amp; date</label>
-      <button class="btn" id="bulkBtn" type="button">% Bulk price update</button>
+      <button class="btn" id="bulkBtn" type="button">% Price update</button>
       <button class="btn" id="reload" type="button" title="Reload from the sheet">&#8635; Refresh</button>
     </div>
   </div>
 
-  <div class="count"><span id="count">Loading…</span><span id="sync"></span></div>
+  <div class="count"><span id="count">Loading…</span><span id="sync"></span><span id="selInfo"></span></div>
   <div class="wrap" id="wrap">
     <table>
       <thead><tr>
-        <th>Item Code<small>Item Code No.</small></th>
+        <th><input type="checkbox" id="selAll" title="Select all shown">Item Code<small>Item Code No.</small></th>
         <th>Category<small>အမျိုးအစား</small></th>
         <th>Item name<small>ကုန်ပစ္စည်း အမည်</small></th>
         <th>Details<small>အသေးစိပ်</small></th>
@@ -236,7 +243,11 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 
 <dialog id="bulkDlg">
   <form id="bulkForm" method="dialog">
-    <h2>Bulk price update</h2>
+    <h2>% Price update</h2>
+    <div class="scopeopt" id="bWhich" style="display:none">
+      <label><input type="radio" name="bw" id="bwSel" value="sel" checked> <span id="bwSelT"></span></label>
+      <label><input type="radio" name="bw" id="bwAll" value="all"> <span id="bwAllT"></span></label>
+    </div>
     <div class="scope" id="bScope"></div>
     <label>Change these prices</label>
     <div class="opts">
@@ -276,6 +287,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 (function(){
   var PAGE = 100, AWAY_LOCK_MS = 5*60*1000;      // lock again after 5 minutes away from the page
   var items = [], cats = [], F = {};
+  var sel = {};
   var view = [], shown = 0, rx = null, curCat = 'ALL';
   var $ = function(id){ return document.getElementById(id); };
   var FIELDS = ['row','code','category','name','details','unit','cost','retail','wholesale','updated','notes','buydate'];
@@ -341,6 +353,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       if(role!=='owner') $('showCost').checked = false; else if(!costInit){ $('showCost').checked = true; costInit = true; }
       items = d.items.map(function(a){ a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' ')); return a; });
       cats = d.cats || [];
+      var have = {}; items.forEach(function(a){ have[a[F.code]]=1; }); Object.keys(sel).forEach(function(k){ if(!have[k]) delete sel[k]; });
       buildCats(); buildCatSelect(); apply();
       lastSig = JSON.stringify(d.items); lastCats = JSON.stringify(cats); stamp(); setCostVisible();
     });
@@ -383,6 +396,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     shown = 0; $('tb').innerHTML=''; render();
     $('count').textContent = view.length.toLocaleString()+' item'+(view.length===1?'':'s')+' found';
     $('empty').style.display = view.length ? 'none':'block';
+    updateSel();
     $('clr').style.display = $('q').value ? 'block':'none';
     var n = (curCat!=='ALL') + (onlyMiss?1:0) + (onlyDup?1:0) + (s!=='sheet'?1:0);
     $('fcount').textContent = n ? '('+n+' active)' : '';
@@ -391,8 +405,8 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   function rowHtml(a, idx){
     var rm = a[F.retail]==='', wm = a[F.wholesale]==='';
     var cs = $('showCost').checked ? '' : 'display:none';
-    return '<tr data-i="'+idx+'">'+
-      '<td class="code">'+hl(a[F.code])+'</td>'+
+    return '<tr data-i="'+idx+'"'+(sel[a[F.code]]?' class="picked"':'')+'>'+
+      '<td class="code"><input type="checkbox" class="rsel"'+(sel[a[F.code]]?' checked':'')+' title="Select">'+hl(a[F.code])+'</td>'+
       '<td data-f="category" data-l="Category">'+hl(a[F.category])+'</td>'+
       '<td data-f="name" data-l="Item name">'+hl(a[F.name])+'</td>'+
       '<td data-f="details" data-l="Details">'+hl(a[F.details])+'</td>'+
@@ -510,13 +524,28 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     var n = mode==='percent' ? old*(1+val/100) : old+val;
     return Math.max(0, Math.round(n/rnd)*rnd);
   }
+  function selCount(){ var n=0; items.forEach(function(a){ if(sel[a[F.code]]) n++; }); return n; }
+  function bList(){ return (selCount()>0 && $('bwSel').checked) ? items.filter(function(a){ return sel[a[F.code]]; }) : view; }
+  function updateSel(){
+    var n = selCount();
+    $('selInfo').innerHTML = n ? '· '+n.toLocaleString()+' selected <a id="selClear">Clear</a>' : '';
+    var c=$('selClear'); if(c) c.addEventListener('click', function(){ sel={}; refreshChecks(); updateSel(); });
+    var all = view.length>0 && view.every(function(a){ return sel[a[F.code]]; });
+    $('selAll').checked = all;
+  }
+  function refreshChecks(){
+    Array.prototype.forEach.call($('tb').querySelectorAll('tr'), function(tr){
+      var a = view[+tr.getAttribute('data-i')]; if(!a) return;
+      var on = !!sel[a[F.code]]; tr.classList.toggle('picked', on); tr.querySelector('.rsel').checked = on;
+    });
+  }
   function bFields(){ var f=[]; if($('bRetail').checked) f.push('retail'); if($('bWho').checked) f.push('wholesale'); if($('bCost').checked) f.push('cost'); return f; }
   function bPreview(){
     var f = bFields(), mode = $('bMode').value, val = parseFloat(String($('bVal').value).replace(/,/g,'')), rnd = Number($('bRound').value);
     var ok = f.length && isFinite(val) && val!==0 && !(mode==='percent' && val<=-100);
     var h = '', n = 0, shownN = 0, prices = 0;
     if(ok){
-      view.forEach(function(a){
+      bList().forEach(function(a){
         var changed = [];
         f.forEach(function(k){ var cur=a[F[k]]; if(cur===''||cur==null) return; var nv=bCalc(Number(cur),mode,val,rnd); if(nv!==Number(cur)){ changed.push(k.charAt(0).toUpperCase()+k.slice(1)+' '+fmt(cur)+' → '+fmt(nv)); prices++; } });
         if(changed.length){ n++; if(shownN<5){ shownN++; h += '<div><span>'+esc(a[F.name])+' <small style="color:#7a8699">'+esc(a[F.code])+'</small></span><b>'+changed.join(' · ')+'</b></div>'; } }
@@ -530,10 +559,10 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     var box = $('bUndo'); box.style.display='none';
     call('lastBulkInfo', [], function(i){
       if(!i){ return; }
-      box.innerHTML = 'Last bulk update: '+i.items.toLocaleString()+' items, '+i.time+'<br><button type="button" class="btn" id="bUndoBtn">Undo last bulk update</button>';
+      box.innerHTML = 'Last price update: '+i.items.toLocaleString()+' items, '+i.time+'<br><button type="button" class="btn" id="bUndoBtn">Undo last price update</button>';
       box.style.display='block';
       $('bUndoBtn').addEventListener('click', function(){
-        if(!confirm('Put back the old prices of the last bulk update ('+i.items+' items)? Prices someone changed since then are left alone.')) return;
+        if(!confirm('Put back the old prices of the last price update ('+i.items+' items)? Prices someone changed since then are left alone.')) return;
         this.disabled = true;
         call('undoLastBulk', [], function(r){
           $('bulkDlg').close(); load();
@@ -548,22 +577,32 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     if(curCat!=='ALL') f.push('category '+curCat);
     if($('q').value.trim()) f.push('search "'+$('q').value.trim()+'"');
     if($('missing').checked) f.push('missing price only');
-    $('bScope').innerHTML = view.length
-      ? 'This will change <b>'+view.length.toLocaleString()+' item'+(view.length===1?'':'s')+'</b> now on screen'+(f.length?' ('+esc(f.join(', '))+')':' (everything — no filter set)')+'.<br><small>Tip: choose a Category, or type a word like YGN in the search box first.</small>'
-      : 'No items on screen. Close this, then choose a category or search first.';
-    $('bVal').value=''; bPreview(); bUndoInfo();
+    var ns = selCount();
+    $('bWhich').style.display = ns ? '' : 'none';
+    $('bwSel').checked = true;
+    $('bwSelT').textContent = 'Only the '+ns.toLocaleString()+' selected item'+(ns===1?'':'s');
+    $('bwAllT').textContent = 'All '+view.length.toLocaleString()+' item'+(view.length===1?'':'s')+' shown on screen';
+    bScopeText(f); $('bVal').value=''; bPreview(); bUndoInfo();
+    window.__scopeFilters = f;
     $('bulkDlg').showModal(); $('bVal').focus();
+  }
+  function bScopeText(f){
+    var l = bList(), picked = selCount()>0 && $('bwSel').checked;
+    $('bScope').innerHTML = l.length
+      ? 'This will change <b>'+l.length.toLocaleString()+' item'+(l.length===1?'':'s')+'</b>'+(picked?' you ticked.':(f.length?' now on screen ('+esc(f.join(', '))+').':' (everything — no filter set).'))+(picked?'':'<br><small>Tip: tick items in the list to change only those, or choose a Category / search a word like YGN first.</small>')
+      : 'No items on screen. Close this, then choose a category, search, or tick items first.';
   }
   function applyBulk(e){
     e.preventDefault();
     var f = bFields(), mode = $('bMode').value, val = parseFloat(String($('bVal').value).replace(/,/g,'')), rnd = Number($('bRound').value);
-    if(!view.length || !f.length || !isFinite(val) || val===0) return;
+    var L = bList();
+    if(!L.length || !f.length || !isFinite(val) || val===0) return;
     var label = (val>0?'+':'')+val+(mode==='percent'?'%':' Ks');
-    if(!confirm('Change '+f.join(' + ')+' by '+label+' for '+view.length.toLocaleString()+' item(s)?\n\nYou can undo this from the same window.')) return;
-    var targets = view.map(function(a){ return [a[F.row], a[F.code]]; });
+    if(!confirm('Change '+f.join(' + ')+' by '+label+' for '+L.length.toLocaleString()+' item(s)?\n\nYou can undo this from the same window.')) return;
+    var targets = L.map(function(a){ return [a[F.row], a[F.code]]; });
     $('bApply').disabled = true;
     call('bulkPriceUpdate', [targets, {fields:f, mode:mode, value:val, round:rnd}], function(r){
-      $('bulkDlg').close(); load();
+      $('bulkDlg').close(); sel = {}; load();
       toast('Updated '+r.prices+' price(s) on '+r.rows+' item(s)'+(r.mismatched?'. '+r.mismatched+' skipped (sheet changed) – press Refresh':''));
     }, function(err){ $('bApply').disabled=false; toast(err&&err.message?err.message:'Could not update', true); });
   }
@@ -635,6 +674,17 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     if(shown<view.length && getComputedStyle($('wrap')).overflow==='visible' &&
        window.innerHeight+window.scrollY>=document.body.offsetHeight-300) render();
   });
+  $('tb').addEventListener('change', function(e){
+    var cb = e.target.closest('.rsel'); if(!cb) return;
+    var a = view[+cb.closest('tr').getAttribute('data-i')]; if(!a) return;
+    if(cb.checked) sel[a[F.code]] = 1; else delete sel[a[F.code]];
+    cb.closest('tr').classList.toggle('picked', cb.checked); updateSel();
+  });
+  $('selAll').addEventListener('change', function(){
+    var on = this.checked; view.forEach(function(a){ if(on) sel[a[F.code]] = 1; else delete sel[a[F.code]]; });
+    refreshChecks(); updateSel();
+  });
+  ['bwSel','bwAll'].forEach(function(id){ $(id).addEventListener('change', function(){ bScopeText(window.__scopeFilters||[]); bPreview(); }); });
   $('addBtn').addEventListener('click', openAdd);
   $('bulkBtn').addEventListener('click', openBulk);
   $('bulkForm').addEventListener('submit', applyBulk);
