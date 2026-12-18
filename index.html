@@ -49,6 +49,11 @@ td[data-f]:hover{outline:2px dashed #9db7e5;outline-offset:-2px}
 td .cell-in{width:100%;font:inherit;padding:5px 6px;border:2px solid var(--blue);border-radius:6px;outline:none;background:#fff}
 td.upd{color:var(--muted);white-space:nowrap;font-size:12px}
 td[data-f="buydate"]{white-space:nowrap}
+.ro td[data-f]{cursor:default}
+.ro td[data-f]:hover{outline:none}
+.ro #addBtn,.ro .fab{display:none!important}
+#roleTag{display:none;background:#ffffff26;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.ro #roleTag{display:inline-block}
 mark{background:#ffe58a;border-radius:3px;padding:0 1px}
 .more{display:block;margin:14px auto;padding:10px 24px;border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:10px;font-weight:600}
 .empty{padding:50px;text-align:center;color:var(--muted)}
@@ -79,6 +84,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 .fab{display:none}
 #sync{color:var(--muted);font-size:12px;font-weight:500;margin-left:8px}
 @media(max-width:700px){
+  .ro td[data-f]:empty::after{content:none}
   header{padding:10px 12px;gap:8px}
   header h1{font-size:16px}
   header small,#addBtn,.ltxt{display:none}
@@ -136,6 +142,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 <body>
 <header>
   <h1>KBZ STORE<small>Item &amp; Price List</small></h1>
+  <span id="roleTag">View only</span>
   <button class="btn primary" id="addBtn">+ Add item</button>
   <button class="btn" id="lockBtn" title="Sign out">&#128274;<span class="ltxt"> Lock</span></button>
 </header>
@@ -282,6 +289,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     $('count').textContent='Loading…';
     call('getData', [], function(d){
       role = d.role; $('login').style.display='none';
+      document.body.classList.toggle('ro', role!=='owner');       // family PIN = view only
       $('costLbl').style.display = role==='owner' ? '' : 'none';
       $('costWrap').style.display = role==='owner' ? '' : 'none';
       $('buyWrap').style.display = role==='owner' ? '' : 'none';
@@ -413,6 +421,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 
   /* ---------- add item ---------- */
   function openAdd(){
+    if(role!=='owner') return;
     ['nName','nDet','nUnit','nRet','nWho','nCost','nBuy','nNote'].forEach(function(id){ $(id).value=''; });
     if(curCat!=='ALL') $('nCat').value = curCat;
     $('dlg').showModal(); $('nName').focus();
@@ -476,6 +485,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   $('more').addEventListener('click', render);
   $('reload').addEventListener('click', load);
   $('tb').addEventListener('click', function(e){
+    if(role!=='owner') return;                                  // view-only: nothing to edit
     var td=e.target.closest('td[data-f]'); if(!td || td.querySelector('input,select')) return; startEdit(td);
   });
   $('wrap').addEventListener('scroll', function(){
