@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KBZ Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f3864;--blue:#2f5597;--light:#ddebf7;--band:#f5f9fd;--bg:#eef2f7;--text:#1b2433;--muted:#6b778c;--green:#2e7d32;--warn:#fde8d8;--line:#e3e8ef}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,"Noto Sans Myanmar","Myanmar Text",Padauk,system-ui,sans-serif;font-size:14px}
+header{background:var(--navy);color:#fff;padding:14px 24px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:20;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+header h1{font-size:18px;margin:0;font-weight:700;letter-spacing:.3px;flex:1}
+header small{opacity:.7;font-weight:400;margin-left:8px}
+button{font:inherit;cursor:pointer}
+.btn{background:#fff;color:var(--navy);border:0;border-radius:8px;padding:8px 14px;font-weight:600}
+.btn.primary{background:#f4b400;color:#1b2433}
+.btn:hover{filter:brightness(.95)}
+main{max-width:1280px;margin:0 auto;padding:20px 16px 60px}
+.searchbox{position:relative;margin:6px 0 14px}
+.searchbox input{width:100%;font:inherit;font-size:17px;padding:15px 48px 15px 48px;border:2px solid var(--line);border-radius:14px;background:#fff;outline:none;box-shadow:0 2px 10px rgba(31,56,100,.08)}
+.searchbox input:focus{border-color:var(--blue)}
+.searchbox .ico{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:18px}
+.searchbox .clr{position:absolute;right:12px;top:50%;transform:translateY(-50%);border:0;background:#e8edf4;border-radius:50%;width:28px;height:28px;color:var(--muted);display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chip{border:1px solid var(--line);background:#fff;color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip b{color:var(--muted);font-weight:500;margin-left:4px}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.on b{color:#cfe0ff}
+.bar{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:8px 0 10px;color:var(--muted)}
+.bar .count{font-weight:700;color:var(--navy);font-size:15px;margin-right:auto}
+.bar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.bar select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:8px;background:#fff}
+.wrap{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(31,56,100,.08);overflow:auto;max-height:calc(100vh - 330px);min-height:240px}
+table{border-collapse:collapse;width:100%;min-width:900px}
+thead th{position:sticky;top:0;background:var(--blue);color:#fff;text-align:left;padding:11px 10px;font-weight:600;font-size:13px;z-index:5;white-space:nowrap}
+tbody td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+tbody tr:nth-child(even){background:var(--band)}
+tbody tr:hover{background:var(--light)}
+td.code{font-weight:700;color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.num{text-align:right;font-weight:700;color:var(--green);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.num.miss{background:var(--warn);color:#b45309;font-weight:500}
+td.cost{color:#555}
+td[data-f]{cursor:text}
+td[data-f]:hover{outline:2px dashed #9db7e5;outline-offset:-2px}
+td .cell-in{width:100%;font:inherit;padding:5px 6px;border:2px solid var(--blue);border-radius:6px;outline:none;background:#fff}
+td.upd{color:var(--muted);white-space:nowrap;font-size:12px}
+mark{background:#ffe58a;border-radius:3px;padding:0 1px}
+.more{display:block;margin:14px auto;padding:10px 24px;border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:10px;font-weight:600}
+.empty{padding:50px;text-align:center;color:var(--muted)}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#1b2433;color:#fff;padding:11px 18px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;pointer-events:none;transition:.25s;z-index:50;max-width:90vw}
+.toast.show{opacity:1}
+.toast.err{background:#b3261e}
+dialog{border:0;border-radius:16px;padding:0;width:min(520px,94vw);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,30,50,.5)}
+dialog form{padding:22px}
+dialog h2{margin:0 0 14px;color:var(--navy);font-size:18px}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.g .full{grid-column:1/-1}
+dialog label{display:block;font-size:12px;color:var(--muted);font-weight:600;margin-bottom:4px}
+dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px solid #cfd8e5;border-radius:8px}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.row .btn{border:1px solid var(--line)}
+.row .btn.primary{border:0}
+#login{position:fixed;inset:0;background:var(--navy);display:none;align-items:center;justify-content:center;z-index:100;padding:16px}
+#login .card{background:#fff;border-radius:18px;padding:30px;width:min(380px,100%);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+#login h2{margin:0 0 4px;color:var(--navy)}
+#login p{margin:0 0 18px;color:var(--muted)}
+#login input{width:100%;font:inherit;font-size:18px;padding:13px;border:2px solid var(--line);border-radius:12px;text-align:center;outline:none;margin-bottom:12px}
+#login input:focus{border-color:var(--blue)}
+#login .btn{width:100%;background:var(--blue);color:#fff;padding:12px;font-size:16px}
+#lerr{color:#b3261e;min-height:20px;margin-top:10px;font-size:13px}
+@media(max-width:700px){header{padding:12px 14px}header small{display:none}main{padding:12px 10px 50px}.wrap{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>KBZ STORE<small>Item &amp; Price List</small></h1>
+  <button class="btn primary" id="addBtn">+ Add item</button>
+  <button class="btn" id="lockBtn" title="Sign out">&#128274; Lock</button>
+</header>
+<main>
+  <div class="searchbox">
+    <span class="ico">&#128269;</span>
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ကုန်ပစ္စည်း ရှာရန် ရိုက်ပါ… (အမည်၊ အမျိုးအစား၊ ကုဒ်၊ အရွယ်အစား)  —  press / to search">
+    <button class="clr" id="clr" title="Clear">&#10005;</button>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="bar">
+    <span class="count" id="count">Loading…</span>
+    <label><input type="checkbox" id="missing"> Missing price only</label>
+    <label id="costLbl" style="display:none"><input type="checkbox" id="showCost"> Show cost price</label>
+    <label>Sort
+      <select id="sort">
+        <option value="sheet">Sheet order</option>
+        <option value="name">Name A→Z</option>
+        <option value="retailAsc">Retail low → high</option>
+        <option value="retailDesc">Retail high → low</option>
+        <option value="recent">Recently updated</option>
+      </select>
+    </label>
+    <button class="btn" id="reload" title="Reload from the sheet">&#8635; Refresh</button>
+  </div>
+  <div class="wrap" id="wrap">
+    <table>
+      <thead><tr>
+        <th>Code</th><th>Category</th><th>Item name</th><th>Details</th><th>Unit</th>
+        <th style="text-align:right">Retail</th><th style="text-align:right">Wholesale</th>
+        <th class="costh" style="text-align:right;display:none">Cost</th><th>Updated</th><th>Notes</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div class="empty" id="empty" style="display:none">No items found.</div>
+  </div>
+  <button class="more" id="more" style="display:none"></button>
+</main>
+
+<dialog id="dlg">
+  <form id="addForm" method="dialog">
+    <h2>Add a new item</h2>
+    <div class="g">
+      <div class="full"><label>Category *</label><select id="nCat" required></select></div>
+      <div class="full"><label>Item name *</label><input id="nName" required></div>
+      <div><label>Details / size</label><input id="nDet"></div>
+      <div><label>Unit</label><input id="nUnit"></div>
+      <div><label>Retail price</label><input id="nRet" inputmode="decimal"></div>
+      <div><label>Wholesale price</label><input id="nWho" inputmode="decimal"></div>
+      <div id="costWrap" style="display:none"><label>Cost price</label><input id="nCost" inputmode="decimal"></div>
+      <div><label>Notes</label><input id="nNote"></div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="nCancel">Cancel</button>
+      <button type="submit" class="btn primary" id="nSave">Save item</button>
+    </div>
+  </form>
+</dialog>
+<div id="login">
+  <form class="card" id="loginForm">
+    <h2>KBZ STORE</h2>
+    <p>Enter your PIN to continue</p>
+    <input id="pin" type="password" autocomplete="current-password" placeholder="PIN" required>
+    <button class="btn" type="submit">Open</button>
+    <div id="lerr"></div>
+  </form>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  var PAGE = 100;
+  var items = [], cats = [], F = {};            // F = field -> index in item array
+  var view = [], shown = 0, rx = null, curCat = 'ALL';
+  var $ = function(id){ return document.getElementById(id); };
+  var FIELDS = ['row','code','category','name','details','unit','cost','retail','wholesale','updated','notes'];
+  FIELDS.forEach(function(f,i){ F[f]=i; });
+
+  function norm(s){ return String(s==null?'':s).normalize('NFC').replace(/[\u200b\u200c\u200d\ufeff]/g,'').toLowerCase(); }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
+  function fmt(n){ return n===''||n==null ? '' : Number(n).toLocaleString('en-US'); }
+  function hl(s){
+    s = String(s==null?'':s);
+    if(!rx) return esc(s);
+    return s.split(rx).map(function(p,i){ return i%2 ? '<mark>'+esc(p)+'</mark>' : esc(p); }).join('');
+  }
+  function toast(msg, err){
+    var t=$('toast'); t.textContent=msg; t.className='toast show'+(err?' err':'');
+    clearTimeout(toast._t); toast._t=setTimeout(function(){ t.className='toast'; }, err?5000:2200);
+  }
+  // Used only when this page is hosted as a normal website (not inside Google's own page):
+  var API_URL = 'https://script.google.com/macros/s/AKfycbzcjVyoFKpTUt1ZEXCMxuS0myEBvGYOBWQpTeYAfkizBR1r5axQy1I_K-X4dLI1aikr-Q/exec';
+  var pin = '', role = '';
+  try { pin = localStorage.getItem('kbzpin') || ''; } catch(e){}
+  function showLogin(msg){
+    pin = ''; try { localStorage.removeItem('kbzpin'); } catch(e){}
+    $('login').style.display='flex'; $('lerr').textContent = msg||''; $('pin').value=''; $('pin').focus();
+  }
+  function call(name, args, ok, fail){
+    fail = fail || function(e){ toast(e&&e.message?e.message:String(e), true); };
+    var onErr = function(e){
+      var m = e&&e.message ? e.message : String(e);
+      if(/Wrong PIN|Too many wrong/.test(m)){ showLogin(m.replace(/^Error:\s*/,'')); return; }
+      fail(e);
+    };
+    var full = [pin].concat(args||[]);               // the PIN goes with every request
+    if(window.google && google.script && google.script.run){
+      var r = google.script.run.withSuccessHandler(ok).withFailureHandler(onErr);
+      r[name].apply(r, full);
+      return;
+    }
+    fetch(API_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:name,args:full})})
+    .then(function(r){ return r.json(); }).then(function(res){
+      if(res.error) throw new Error(res.error);
+      ok(res.data);
+    }).catch(function(e){ onErr(new Error(e && e.message==='Failed to fetch' ? 'Cannot reach the sheet. Check your internet connection.' : (e&&e.message)||'Error')); });
+  }
+
+  /* ---------- load ---------- */
+  function load(){
+    $('count').textContent='Loading…';
+    call('getData', [], function(d){
+      role = d.role; $('login').style.display='none';
+      $('costLbl').style.display = role==='owner' ? '' : 'none';
+      $('costWrap').style.display = role==='owner' ? '' : 'none';
+      items = d.items.map(function(a){ a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' ')); return a; });
+      cats = d.cats || [];
+      buildChips(); buildCatSelect(); apply();
+    });
+  }
+
+  function buildChips(){
+    var cnt = {}; items.forEach(function(a){ cnt[a[F.category]] = (cnt[a[F.category]]||0)+1; });
+    var names = Object.keys(cnt).sort(function(a,b){ return cnt[b]-cnt[a]; });
+    var h = '<button class="chip'+(curCat==='ALL'?' on':'')+'" data-c="ALL">ALL<b>'+items.length.toLocaleString()+'</b></button>';
+    names.forEach(function(n){ h += '<button class="chip'+(curCat===n?' on':'')+'" data-c="'+esc(n)+'">'+esc(n)+'<b>'+cnt[n].toLocaleString()+'</b></button>'; });
+    $('chips').innerHTML = h;
+  }
+  function buildCatSelect(){
+    var names = cats.map(function(c){ return c.name; });
+    items.forEach(function(a){ if(names.indexOf(a[F.category])<0) names.push(a[F.category]); });
+    $('nCat').innerHTML = names.map(function(n){ return '<option>'+esc(n)+'</option>'; }).join('');
+  }
+
+  /* ---------- search / filter / sort ---------- */
+  function apply(){
+    var q = norm($('q').value).trim();
+    var tokens = q ? q.split(/\s+/) : [];
+    rx = tokens.length ? new RegExp('('+tokens.map(escRe).join('|')+')','gi') : null;
+    var onlyMiss = $('missing').checked;
+    view = items.filter(function(a){
+      if(curCat!=='ALL' && a[F.category]!==curCat) return false;
+      if(onlyMiss && (a[F.retail]!==''||a[F.wholesale]!=='')) return false;
+      for(var i=0;i<tokens.length;i++){ if(a._s.indexOf(tokens[i])<0) return false; }
+      return true;
+    });
+    var s = $('sort').value;
+    if(s==='name') view.sort(function(a,b){ return String(a[F.name]).localeCompare(String(b[F.name]),'my'); });
+    else if(s==='retailAsc') view.sort(function(a,b){ return (a[F.retail]===''?Infinity:a[F.retail])-(b[F.retail]===''?Infinity:b[F.retail]); });
+    else if(s==='retailDesc') view.sort(function(a,b){ return (b[F.retail]===''?-1:b[F.retail])-(a[F.retail]===''?-1:a[F.retail]); });
+    else if(s==='recent') view.sort(function(a,b){ return String(b[F.updated]).localeCompare(String(a[F.updated])); });
+    else view.sort(function(a,b){ return a[F.row]-b[F.row]; });
+    shown = 0; $('tb').innerHTML=''; render();
+    $('count').textContent = view.length.toLocaleString()+' item'+(view.length===1?'':'s')+' found';
+    $('empty').style.display = view.length ? 'none':'block';
+    $('clr').style.display = $('q').value ? 'block':'none';
+  }
+
+  function rowHtml(a, idx){
+    var rm = a[F.retail]==='', wm = a[F.wholesale]==='';
+    return '<tr data-i="'+idx+'">'+
+      '<td class="code">'+hl(a[F.code])+'</td>'+
+      '<td data-f="category">'+hl(a[F.category])+'</td>'+
+      '<td data-f="name">'+hl(a[F.name])+'</td>'+
+      '<td data-f="details">'+hl(a[F.details])+'</td>'+
+      '<td data-f="unit">'+esc(a[F.unit])+'</td>'+
+      '<td data-f="retail" class="num'+(rm?' miss':'')+'">'+(rm?'—':fmt(a[F.retail]))+'</td>'+
+      '<td data-f="wholesale" class="num'+(wm?' miss':'')+'">'+(wm?'—':fmt(a[F.wholesale]))+'</td>'+
+      '<td data-f="cost" class="num cost costc" style="'+($('showCost').checked?'':'display:none')+'">'+fmt(a[F.cost])+'</td>'+
+      '<td class="upd">'+esc(a[F.updated])+'</td>'+
+      '<td data-f="notes">'+hl(a[F.notes])+'</td></tr>';
+  }
+  function render(){
+    var end = Math.min(shown+PAGE, view.length), h = '';
+    for(var i=shown;i<end;i++) h += rowHtml(view[i], i);
+    $('tb').insertAdjacentHTML('beforeend', h);
+    shown = end;
+    var left = view.length-shown, m=$('more');
+    m.style.display = left>0 ? 'block':'none';
+    m.textContent = 'Show '+Math.min(PAGE,left)+' more  ('+left.toLocaleString()+' left)';
+  }
+
+  /* ---------- inline editing ---------- */
+  function startEdit(td){
+    var tr = td.parentNode, a = view[+tr.getAttribute('data-i')], f = td.getAttribute('data-f');
+    var old = a[F[f]], el;
+    if(f==='category'){
+      el = document.createElement('select');
+      el.innerHTML = $('nCat').innerHTML; el.value = old;
+    } else {
+      el = document.createElement('input'); el.type='text'; el.value = old;
+      if(f==='retail'||f==='wholesale'||f==='cost') el.setAttribute('inputmode','decimal');
+    }
+    el.className='cell-in'; td.innerHTML=''; td.appendChild(el); el.focus();
+    if(el.select) el.select();
+    var done = false;
+    function finish(save){
+      if(done) return; done = true;
+      var v = el.value.trim();
+      if(!save || String(v)===String(old)){ refreshRow(tr,a); return; }
+      commit(tr, a, f, v, old);
+    }
+    el.addEventListener('keydown', function(e){
+      if(e.key==='Enter'){ e.preventDefault(); finish(true); }
+      else if(e.key==='Escape'){ finish(false); }
+    });
+    el.addEventListener('blur', function(){ finish(true); });
+    if(f==='category') el.addEventListener('change', function(){ finish(true); });
+  }
+  function refreshRow(tr,a){
+    var tmp=document.createElement('tbody'); tmp.innerHTML = rowHtml(a, +tr.getAttribute('data-i'));
+    tr.innerHTML = tmp.firstChild.innerHTML;
+  }
+  function commit(tr, a, f, v, old){
+    var isNum = (f==='retail'||f==='wholesale'||f==='cost');
+    if(isNum && v!==''){
+      var n = parseFloat(v.replace(/,/g,''));
+      if(!isFinite(n)){ toast('Please type a number.', true); refreshRow(tr,a); return; }
+      v = n;
+    }
+    if(f==='name' && v===''){ toast('Name cannot be empty.', true); refreshRow(tr,a); return; }
+    a[F[f]] = v; if(f!=='category') a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' '));
+    refreshRow(tr,a); tr.style.opacity='.55';
+    call('updateCell', [a[F.row], a[F.code], f, v], function(res){
+      tr.style.opacity='';
+      if(res && res.updated!==undefined) a[F.updated]=res.updated;
+      refreshRow(tr,a); toast('Saved');
+      if(f==='category') buildChips();
+    }, function(e){
+      tr.style.opacity=''; a[F[f]]=old; refreshRow(tr,a);
+      toast(e&&e.message?e.message:'Could not save', true);
+    });
+  }
+
+  /* ---------- add item ---------- */
+  function openAdd(){
+    ['nName','nDet','nUnit','nRet','nWho','nCost','nNote'].forEach(function(id){ $(id).value=''; });
+    if(curCat!=='ALL') $('nCat').value = curCat;
+    $('dlg').showModal(); $('nName').focus();
+  }
+  function saveAdd(e){
+    e.preventDefault();
+    var o = { category:$('nCat').value, name:$('nName').value.trim(), details:$('nDet').value.trim(), unit:$('nUnit').value.trim(),
+              retail:$('nRet').value.trim(), wholesale:$('nWho').value.trim(), cost:$('nCost').value.trim(), notes:$('nNote').value.trim() };
+    if(!o.name){ toast('Please type an item name.', true); return; }
+    ['retail','wholesale','cost'].forEach(function(k){ if(o[k]!==''){ var n=parseFloat(o[k].replace(/,/g,'')); o[k]=isFinite(n)?n:''; } });
+    $('nSave').disabled = true;
+    call('addItem', [o], function(a){
+      $('nSave').disabled = false; $('dlg').close();
+      a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' '));
+      items.push(a); buildChips();
+      $('q').value = a[F.code]; apply(); toast('Added '+a[F.code]);
+    }, function(err){ $('nSave').disabled=false; toast(err&&err.message?err.message:'Could not add', true); });
+  }
+
+  /* ---------- events ---------- */
+  var timer;
+  $('q').addEventListener('input', function(){ clearTimeout(timer); timer=setTimeout(apply, 120); });
+  $('clr').addEventListener('click', function(){ $('q').value=''; apply(); $('q').focus(); });
+  $('chips').addEventListener('click', function(e){
+    var b=e.target.closest('.chip'); if(!b) return;
+    curCat=b.getAttribute('data-c'); buildChips(); apply();
+  });
+  $('missing').addEventListener('change', apply);
+  $('sort').addEventListener('change', apply);
+  $('showCost').addEventListener('change', function(){
+    var on=this.checked;
+    document.querySelector('.costh').style.display = on?'':'none';
+    Array.prototype.forEach.call(document.querySelectorAll('.costc'), function(td){ td.style.display = on?'':'none'; });
+  });
+  $('loginForm').addEventListener('submit', function(e){
+    e.preventDefault(); pin = $('pin').value.trim(); if(!pin) return;
+    $('lerr').textContent = 'Checking…';
+    try { localStorage.setItem('kbzpin', pin); } catch(x){}
+    load();
+  });
+  $('lockBtn').addEventListener('click', function(){ items=[]; view=[]; $('tb').innerHTML=''; showLogin(''); });
+  $('more').addEventListener('click', render);
+  $('reload').addEventListener('click', load);
+  $('tb').addEventListener('click', function(e){
+    var td=e.target.closest('td[data-f]'); if(!td || td.querySelector('input,select')) return; startEdit(td);
+  });
+  $('wrap').addEventListener('scroll', function(){
+    var w=$('wrap'); if(shown<view.length && w.scrollTop+w.clientHeight>=w.scrollHeight-200) render();
+  });
+  $('addBtn').addEventListener('click', openAdd);
+  $('nCancel').addEventListener('click', function(){ $('dlg').close(); });
+  $('addForm').addEventListener('submit', saveAdd);
+  document.addEventListener('keydown', function(e){
+    if(e.key==='/' && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); $('q').focus(); }
+  });
+  if(pin) load(); else showLogin('');
+})();
+</script>
+</body>
+</html>
