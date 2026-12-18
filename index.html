@@ -35,6 +35,7 @@ main{max-width:1280px;margin:0 auto;padding:20px 16px 60px}
 
 .wrap{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(31,56,100,.08);overflow:auto;max-height:calc(100vh - 340px);min-height:240px}
 table{border-collapse:collapse;width:100%;min-width:900px}
+thead th small{display:block;font-weight:400;opacity:.8;font-size:11px}
 thead th{position:sticky;top:0;background:var(--blue);color:#fff;text-align:left;padding:11px 10px;font-weight:600;font-size:13px;z-index:5;white-space:nowrap}
 tbody td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
 tbody tr:nth-child(even){background:var(--band)}
@@ -47,6 +48,7 @@ td[data-f]{cursor:text}
 td[data-f]:hover{outline:2px dashed #9db7e5;outline-offset:-2px}
 td .cell-in{width:100%;font:inherit;padding:5px 6px;border:2px solid var(--blue);border-radius:6px;outline:none;background:#fff}
 td.upd{color:var(--muted);white-space:nowrap;font-size:12px}
+td[data-f="buydate"]{white-space:nowrap}
 mark{background:#ffe58a;border-radius:3px;padding:0 1px}
 .more{display:block;margin:14px auto;padding:10px 24px;border:1px solid var(--blue);color:var(--blue);background:#fff;border-radius:10px;font-weight:600}
 .empty{padding:50px;text-align:center;color:var(--muted)}
@@ -101,24 +103,29 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   tbody tr,tbody tr:nth-child(even){display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(31,56,100,.12);padding:12px 12px 10px;margin-bottom:8px}
   tbody tr:hover{background:#fff}
   tbody td{display:block;border:0;padding:0;min-height:0}
-  td:empty{display:none}
+  td[data-f]:empty{min-height:20px}
+  td[data-f]:empty::before{display:none}
+  td[data-f]:empty::after{content:"+ " attr(data-l);color:#b0bacb;font-size:12px;font-weight:500}
   td:nth-child(3){order:1;flex:0 0 100%;font-size:17px;font-weight:600;line-height:1.55;margin-bottom:2px}
   td:nth-child(1){order:2;font-size:12px}
   td:nth-child(2){order:3;font-size:11px;background:#eef2f7;color:var(--muted);border-radius:999px;padding:2px 9px}
   td:nth-child(4){order:4;font-size:12px;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
-  td:nth-child(5){order:5;font-size:12px;color:var(--muted)}
-  td:nth-child(6),td:nth-child(7),td:nth-child(8){margin-top:6px;border-radius:10px;padding:7px 12px;font-size:18px;text-align:left;flex:1 1 calc(50% - 6px);min-width:0}
+  td:nth-child(4):empty,td:nth-child(5):empty{border-style:dashed}
+  td:nth-child(5){order:5;font-size:12px;color:var(--muted);border:1px solid transparent;padding:1px 4px}
   tbody tr::before{content:"";order:6;flex:0 0 100%;height:0}
-  td:nth-child(6){order:7}
-  td:nth-child(7){order:8}
-  td:nth-child(8){order:9}
+  td:nth-child(9),td:nth-child(10),td:nth-child(7){margin-top:6px;border-radius:10px;padding:7px 12px;font-size:18px;text-align:left;flex:1 1 calc(50% - 6px);min-width:0}
+  td:nth-child(9){order:7}
+  td:nth-child(10){order:8}
+  td:nth-child(7){order:9;font-size:16px}
+  td:nth-child(6){order:10;margin-top:6px;border-radius:10px;padding:7px 12px;font-size:15px;background:#f3f3f3;color:#555;flex:1 1 calc(50% - 6px);min-width:0}
+  td:nth-child(8){order:11;flex:0 0 100%;font-size:12px;color:var(--muted);margin-top:2px}
+  td:nth-child(11){order:12;flex:0 0 100%;font-size:13px;color:var(--muted);margin-top:4px}
   td.num{background:#eef7ee;color:var(--green)}
   td.num.miss{background:#fff;border:1px dashed #cdd6e2;color:#9aa6b8;font-weight:500}
   td.num.cost{background:#f3f3f3;color:#555}
   td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
-  td:nth-child(5)[data-l]::before,td:nth-child(9)[data-l]::before{display:none}
-  td:nth-child(10){order:11;flex:0 0 100%;font-size:13px;color:var(--muted);margin-top:4px}
-  td:nth-child(9){order:10;flex:0 0 100%;font-size:11px;color:#9aa6b8;text-align:right;margin-top:2px}
+  td:nth-child(2)[data-l]::before,td:nth-child(3)[data-l]::before,td:nth-child(4)[data-l]::before,td:nth-child(5)[data-l]::before{display:none}
+  td:nth-child(8)::before,td:nth-child(11)::before{display:inline;margin-right:6px}
   td .cell-in{font-size:16px;padding:9px}
   .fab{display:flex;position:fixed;right:16px;bottom:18px;width:56px;height:56px;border-radius:50%;border:0;background:#f4b400;color:#1b2433;font-size:30px;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:30}
   .g{grid-template-columns:1fr}
@@ -153,7 +160,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
         </select>
       </label>
       <label class="chk"><input type="checkbox" id="missing"> Missing price only</label>
-      <label class="chk" id="costLbl" style="display:none"><input type="checkbox" id="showCost"> Show cost price</label>
+      <label class="chk" id="costLbl" style="display:none"><input type="checkbox" id="showCost"> Show purchase price &amp; date</label>
       <button class="btn" id="reload" type="button" title="Reload from the sheet">&#8635; Refresh</button>
     </div>
   </div>
@@ -162,9 +169,17 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   <div class="wrap" id="wrap">
     <table>
       <thead><tr>
-        <th>Code</th><th>Category</th><th>Item name</th><th>Details</th><th>Unit</th>
-        <th style="text-align:right">Retail</th><th style="text-align:right">Wholesale</th>
-        <th class="costh" style="text-align:right;display:none">Cost</th><th>Updated</th><th>Notes</th>
+        <th>Item Code<small>Item Code No.</small></th>
+        <th>Category<small>အမျိုးအစား</small></th>
+        <th>Item name<small>ကုန်ပစ္စည်း အမည်</small></th>
+        <th>Details<small>အသေးစိပ်</small></th>
+        <th>Unit<small>ရေတွက်ပုံ</small></th>
+        <th class="costh" style="display:none">Purchase date<small>ဝယ်ယူသည့် ရက်စွဲ</small></th>
+        <th class="costh" style="text-align:right;display:none">Purchase price<small>ဝယ်ဈေး</small></th>
+        <th>Price date<small>ရောင်းဈေး သတ်မှတ် ရက်စွဲ</small></th>
+        <th style="text-align:right">Retail<small>လက်လီ</small></th>
+        <th style="text-align:right">Wholesale<small>လက်ကား</small></th>
+        <th>Notes<small>မှတ်ချက်</small></th>
       </tr></thead>
       <tbody id="tb"></tbody>
     </table>
@@ -177,14 +192,15 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   <form id="addForm" method="dialog">
     <h2>Add a new item</h2>
     <div class="g">
-      <div class="full"><label>Category *</label><select id="nCat" required></select></div>
-      <div class="full"><label>Item name *</label><input id="nName" required></div>
-      <div><label>Details / size</label><input id="nDet"></div>
-      <div><label>Unit</label><input id="nUnit"></div>
-      <div><label>Retail price</label><input id="nRet" inputmode="decimal"></div>
-      <div><label>Wholesale price</label><input id="nWho" inputmode="decimal"></div>
-      <div id="costWrap" style="display:none"><label>Cost price</label><input id="nCost" inputmode="decimal"></div>
-      <div><label>Notes</label><input id="nNote"></div>
+      <div class="full"><label>Category · အမျိုးအစား *</label><select id="nCat" required></select></div>
+      <div class="full"><label>Item name · ကုန်ပစ္စည်း အမည် *</label><input id="nName" required></div>
+      <div><label>Details · အသေးစိပ်</label><input id="nDet"></div>
+      <div><label>Unit · ရေတွက်ပုံ</label><input id="nUnit"></div>
+      <div id="buyWrap" style="display:none"><label>Purchase date · ဝယ်ယူသည့် ရက်စွဲ</label><input id="nBuy" type="date"></div>
+      <div id="costWrap" style="display:none"><label>Purchase price · ဝယ်ဈေး</label><input id="nCost" inputmode="decimal"></div>
+      <div><label>Retail · လက်လီ</label><input id="nRet" inputmode="decimal"></div>
+      <div><label>Wholesale · လက်ကား</label><input id="nWho" inputmode="decimal"></div>
+      <div class="full"><label>Notes · မှတ်ချက်</label><input id="nNote"></div>
     </div>
     <div class="row">
       <button type="button" class="btn" id="nCancel">Cancel</button>
@@ -211,8 +227,9 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   var items = [], cats = [], F = {};
   var view = [], shown = 0, rx = null, curCat = 'ALL';
   var $ = function(id){ return document.getElementById(id); };
-  var FIELDS = ['row','code','category','name','details','unit','cost','retail','wholesale','updated','notes'];
+  var FIELDS = ['row','code','category','name','details','unit','cost','retail','wholesale','updated','notes','buydate'];
   FIELDS.forEach(function(f,i){ F[f]=i; });
+  F.pricedate = F.updated;                               // 'Price date' column in the sheet
 
   function norm(s){ return String(s==null?'':s).normalize('NFC').replace(/[\u200b\u200c\u200d\ufeff]/g,'').toLowerCase(); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -233,9 +250,9 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 
   // The PIN lives only in memory: refreshing, closing or leaving the page asks for it again.
   var pin = '', role = '';
-  var pending = 0, lastSig = '', lastCats = '', POLL_MS = 30000;   // background check every 30 s
+  var costInit = false, pending = 0, lastSig = '', lastCats = '', POLL_MS = 30000;   // background check every 30 s
   function showLogin(msg){
-    pin = ''; role = ''; pending = 0;
+    pin = ''; role = ''; pending = 0; costInit = false;
     $('login').style.display='flex'; $('lerr').textContent = msg||''; $('pin').value=''; $('pin').focus();
   }
   function lockNow(msg){ items=[]; view=[]; $('tb').innerHTML=''; $('count').textContent=''; showLogin(msg||''); }
@@ -267,10 +284,12 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       role = d.role; $('login').style.display='none';
       $('costLbl').style.display = role==='owner' ? '' : 'none';
       $('costWrap').style.display = role==='owner' ? '' : 'none';
+      $('buyWrap').style.display = role==='owner' ? '' : 'none';
+      if(role!=='owner') $('showCost').checked = false; else if(!costInit){ $('showCost').checked = true; costInit = true; }
       items = d.items.map(function(a){ a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' ')); return a; });
       cats = d.cats || [];
       buildCats(); buildCatSelect(); apply();
-      lastSig = JSON.stringify(d.items); lastCats = JSON.stringify(cats); stamp();
+      lastSig = JSON.stringify(d.items); lastCats = JSON.stringify(cats); stamp(); setCostVisible();
     });
   }
 
@@ -316,17 +335,19 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 
   function rowHtml(a, idx){
     var rm = a[F.retail]==='', wm = a[F.wholesale]==='';
+    var cs = $('showCost').checked ? '' : 'display:none';
     return '<tr data-i="'+idx+'">'+
       '<td class="code">'+hl(a[F.code])+'</td>'+
-      '<td data-f="category">'+hl(a[F.category])+'</td>'+
-      '<td data-f="name">'+hl(a[F.name])+'</td>'+
-      '<td data-f="details">'+hl(a[F.details])+'</td>'+
+      '<td data-f="category" data-l="Category">'+hl(a[F.category])+'</td>'+
+      '<td data-f="name" data-l="Item name">'+hl(a[F.name])+'</td>'+
+      '<td data-f="details" data-l="Details">'+hl(a[F.details])+'</td>'+
       '<td data-f="unit" data-l="Unit">'+esc(a[F.unit])+'</td>'+
+      '<td data-f="buydate" data-l="Purchase date" class="cost costc" style="'+cs+'">'+esc(a[F.buydate])+'</td>'+
+      '<td data-f="cost" data-l="Purchase price" class="num cost costc" style="'+cs+'">'+fmt(a[F.cost])+'</td>'+
+      '<td data-f="pricedate" data-l="Price date" class="upd">'+esc(a[F.updated])+'</td>'+
       '<td data-f="retail" data-l="Retail" class="num'+(rm?' miss':'')+'">'+(rm?'—':fmt(a[F.retail]))+'</td>'+
       '<td data-f="wholesale" data-l="Wholesale" class="num'+(wm?' miss':'')+'">'+(wm?'—':fmt(a[F.wholesale]))+'</td>'+
-      '<td data-f="cost" data-l="Cost" class="num cost costc" style="'+($('showCost').checked?'':'display:none')+'">'+fmt(a[F.cost])+'</td>'+
-      '<td class="upd" data-l="Updated">'+esc(a[F.updated])+'</td>'+
-      '<td data-f="notes">'+hl(a[F.notes])+'</td></tr>';
+      '<td data-f="notes" data-l="Notes">'+hl(a[F.notes])+'</td></tr>';
   }
   function render(){
     var end = Math.min(shown+PAGE, view.length), h = '';
@@ -346,7 +367,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       el = document.createElement('select');
       el.innerHTML = $('nCat').innerHTML; el.value = old;
     } else {
-      el = document.createElement('input'); el.type='text'; el.value = old;
+      el = document.createElement('input'); el.type = (f==='buydate'||f==='pricedate') ? 'date' : 'text'; el.value = old;
       if(f==='retail'||f==='wholesale'||f==='cost') el.setAttribute('inputmode','decimal');
     }
     el.className='cell-in'; td.innerHTML=''; td.appendChild(el); el.focus();
@@ -392,14 +413,14 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 
   /* ---------- add item ---------- */
   function openAdd(){
-    ['nName','nDet','nUnit','nRet','nWho','nCost','nNote'].forEach(function(id){ $(id).value=''; });
+    ['nName','nDet','nUnit','nRet','nWho','nCost','nBuy','nNote'].forEach(function(id){ $(id).value=''; });
     if(curCat!=='ALL') $('nCat').value = curCat;
     $('dlg').showModal(); $('nName').focus();
   }
   function saveAdd(e){
     e.preventDefault();
     var o = { category:$('nCat').value, name:$('nName').value.trim(), details:$('nDet').value.trim(), unit:$('nUnit').value.trim(),
-              retail:$('nRet').value.trim(), wholesale:$('nWho').value.trim(), cost:$('nCost').value.trim(), notes:$('nNote').value.trim() };
+              retail:$('nRet').value.trim(), wholesale:$('nWho').value.trim(), cost:$('nCost').value.trim(), buydate:$('nBuy').value, notes:$('nNote').value.trim() };
     if(!o.name){ toast('Please type an item name.', true); return; }
     ['retail','wholesale','cost'].forEach(function(k){ if(o[k]!==''){ var n=parseFloat(o[k].replace(/,/g,'')); o[k]=isFinite(n)?n:''; } });
     $('nSave').disabled = true;
@@ -441,11 +462,11 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   $('missing').addEventListener('change', apply);
   $('sort').addEventListener('change', apply);
   $('ftoggle').addEventListener('click', function(){ $('fgrid').classList.toggle('open'); });
-  $('showCost').addEventListener('change', function(){
-    var on=this.checked;
-    document.querySelector('.costh').style.display = on?'':'none';
-    Array.prototype.forEach.call(document.querySelectorAll('.costc'), function(td){ td.style.display = on?'':'none'; });
-  });
+  function setCostVisible(){
+    var on = $('showCost').checked;
+    Array.prototype.forEach.call(document.querySelectorAll('.costh,.costc'), function(el){ el.style.display = on?'':'none'; });
+  }
+  $('showCost').addEventListener('change', setCostVisible);
   $('loginForm').addEventListener('submit', function(e){
     e.preventDefault(); pin = $('pin').value.trim(); if(!pin) return;
     $('lerr').textContent = 'Checking…';
