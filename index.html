@@ -53,7 +53,7 @@ td.upd{color:var(--muted);white-space:nowrap;font-size:12px}
 td[data-f="buydate"]{white-space:nowrap}
 .ro td[data-f]{cursor:default}
 .ro td[data-f]:hover{outline:none}
-.ro #addBtn,.ro .fab,.ro #bulkBtn,.ro .delc,.ro .delh,.ro .rsel,.ro #selAll{display:none!important}
+.ro #manageBtn,.ro #addBtn,.ro .fab,.ro #bulkBtn,.ro .delc,.ro .delh,.ro .rsel,.ro #selAll{display:none!important}
 .rsel,#selAll{width:18px;height:18px;margin:0 6px 0 0;vertical-align:middle;accent-color:var(--blue)}
 tr.picked{background:#fff8e1}
 #selInfo{margin-left:8px;color:var(--navy);font-weight:600}
@@ -106,6 +106,24 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 /* ---------- phone layout: compact cards ---------- */
 .fab{display:none}
 .morec,.chips{display:none}
+.subc{color:#4a5d80;font-weight:600}
+#catDlg{width:min(640px,96vw)}
+#catDlg .mnote{font-size:13px;color:var(--muted);margin-bottom:10px}
+#catDlg .madd{display:flex;gap:8px;margin-bottom:12px}
+#catDlg .madd input{flex:1;min-width:0}
+#catDlg .madd input#mcPrefix{flex:0 0 110px}
+#catBody{max-height:55vh;overflow:auto;border-top:1px solid var(--line)}
+.mcat{border-bottom:1px solid var(--line);padding:10px 2px}
+.mrow,.srow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mrow b{font-size:16px;color:var(--navy)}
+.cnt,.pre{font-size:12px;color:var(--muted)}
+.mrow .mb,.srow .mb{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 9px;font-size:12px;color:var(--navy)}
+.mrow .mb.del,.srow .mb.del{color:#c0392b}
+.mrow .sp,.srow .sp{margin-left:auto;display:flex;gap:6px}
+.subs{margin:6px 0 0 14px;padding-left:10px;border-left:2px solid #e3ecfb;display:flex;flex-direction:column;gap:6px}
+.addsub{display:flex;gap:6px}
+.addsub input{flex:1;min-width:0;padding:6px 8px!important;font-size:13px}
+.addsub button{border:1px solid var(--line);background:#fff;border-radius:6px;padding:4px 10px;font-size:12px}
 #sync{color:var(--muted);font-size:12px;font-weight:500;margin-left:8px}
 @media(max-width:700px){
   .ro td[data-f]:empty::after{content:none}
@@ -170,6 +188,9 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   tr.open td:nth-child(4):empty::before{content:"Details: "}
   td.delc{text-align:right}
   /* --- category chips --- */
+  .chips.subchips{padding-top:0}
+  .chip.sub{background:#f3f6fb;font-size:13px;padding:5px 11px}
+  .chip.sub.on{background:var(--blue);border-color:var(--blue);color:#fff}
   .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:0 -10px;padding-left:10px;padding-right:10px;-webkit-overflow-scrolling:touch}
   .chips::-webkit-scrollbar{display:none}
   .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;white-space:nowrap}
@@ -196,6 +217,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   </div>
 
   <div class="chips" id="chips"></div>
+  <div class="chips subchips" id="subchips" style="display:none"></div>
 
   <div class="filters">
     <button class="ftoggle" id="ftoggle" type="button"><span>&#9776; Filters <span id="fcount"></span></span><span>&#9662;</span></button>
@@ -217,7 +239,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   </div>
 
   <div class="count"><span id="count">Loading…</span><span id="sync"></span><span id="selInfo"></span>
-    <span class="acts"><button class="btn" id="bulkBtn" type="button">% Price update</button><button class="btn" id="reload" type="button" title="Reload from the sheet">&#8635; Refresh</button></span></div>
+    <span class="acts"><button class="btn" id="manageBtn" type="button">&#9776; Categories</button><button class="btn" id="bulkBtn" type="button">% Price update</button><button class="btn" id="reload" type="button" title="Reload from the sheet">&#8635; Refresh</button></span></div>
   <div class="wrap" id="wrap">
     <table>
       <thead><tr>
@@ -292,6 +314,16 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   </form>
 </dialog>
 
+<dialog id="catDlg">
+  <form method="dialog" onsubmit="return false">
+    <h2>Categories &amp; sub categories</h2>
+    <div class="mnote">Changes here update the sheet right away. Renaming also renames every item that uses it.</div>
+    <div class="madd"><input id="mcName" placeholder="New category name"><input id="mcPrefix" placeholder="Code e.g. CAR" maxlength="5"><button type="button" class="btn primary" id="mcAdd">+ Add</button></div>
+    <div id="catBody"></div>
+    <div class="row"><button type="button" class="btn" id="mcClose">Close</button></div>
+  </form>
+</dialog>
+
 <button class="fab" id="fab" title="Add item">+</button>
 <div id="login">
   <form class="card" id="loginForm">
@@ -311,12 +343,15 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   var sel = {};
   var view = [], shown = 0, rx = null, curCat = 'ALL';
   var $ = function(id){ return document.getElementById(id); };
-  var FIELDS = ['row','code','category','name','details','unit','cost','retail','wholesale','updated','notes','buydate'];
+  var FIELDS = ['row','code','category','name','details','unit','cost','retail','wholesale','updated','notes','buydate','sub'];
   FIELDS.forEach(function(f,i){ F[f]=i; });
   F.pricedate = F.updated;                               // 'Price date' column in the sheet
 
   function norm(s){ return String(s==null?'':s).normalize('NFC').replace(/[\u200b\u200c\u200d\ufeff]/g,'').toLowerCase(); }
   function dupKey(a){ return norm(a[F.name]).replace(/\s+/g,' ').trim(); }
+  var SEP = '\u0001';
+  function searchStr(a){ return norm([a[F.code],a[F.category],a[F.sub],a[F.name],a[F.details],a[F.notes]].join(' ')); }
+  function catLabel(v){ return String(v).split(SEP).join(' › '); }
   function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
   function escRe(s){ return s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'); }
   function fmt(n){ return n===''||n==null ? '' : Number(n).toLocaleString('en-US'); }
@@ -363,7 +398,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   }
 
   /* ---------- load ---------- */
-  function load(){
+  function load(cb){
     $('count').textContent='Loading…';
     call('getData', [], function(d){
       role = d.role; $('login').style.display='none';
@@ -372,29 +407,56 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       $('costWrap').style.display = role==='owner' ? '' : 'none';
       $('buyWrap').style.display = role==='owner' ? '' : 'none';
       if(role!=='owner') $('showCost').checked = false; else if(!costInit){ $('showCost').checked = true; costInit = true; }
-      items = d.items.map(function(a){ a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' ')); return a; });
+      items = d.items.map(function(a){ a._s = searchStr(a); return a; });
       cats = d.cats || [];
       var have = {}; items.forEach(function(a){ have[a[F.code]]=1; }); Object.keys(sel).forEach(function(k){ if(!have[k]) delete sel[k]; });
       buildCats(); buildCatSelect(); apply();
       lastSig = JSON.stringify(d.items); lastCats = JSON.stringify(cats); stamp(); setCostVisible();
+      if(typeof cb==='function') cb();
     });
   }
 
+  function allCats(){
+    var out = cats.map(function(c){ return {name:c.name, subs:(c.subs||[]).slice(), prefix:c.prefix}; });
+    var by = {}; out.forEach(function(c){ by[c.name]=c; });
+    items.forEach(function(a){
+      var c = by[a[F.category]];
+      if(!c){ c = {name:a[F.category], subs:[], prefix:''}; by[c.name]=c; out.push(c); }
+      if(a[F.sub] && c.subs.indexOf(a[F.sub])<0) c.subs.push(a[F.sub]);
+    });
+    return out;
+  }
+  function catOptions(){
+    return allCats().map(function(c){
+      if(!c.subs.length) return '<option value="'+esc(c.name)+'">'+esc(c.name)+'</option>';
+      return '<optgroup label="'+esc(c.name)+'"><option value="'+esc(c.name)+'">'+esc(c.name)+' (no sub category)</option>'+
+        c.subs.map(function(x){ return '<option value="'+esc(c.name+SEP+x)+'">'+esc(c.name)+' › '+esc(x)+'</option>'; }).join('')+'</optgroup>';
+    }).join('');
+  }
   function buildCats(){
-    var cnt = {}; items.forEach(function(a){ cnt[a[F.category]] = (cnt[a[F.category]]||0)+1; });
-    var names = Object.keys(cnt).sort(function(a,b){ return cnt[b]-cnt[a]; });
+    var cnt = {}, scnt = {}; items.forEach(function(a){ cnt[a[F.category]] = (cnt[a[F.category]]||0)+1; if(a[F.sub]){ var k=a[F.category]+SEP+a[F.sub]; scnt[k]=(scnt[k]||0)+1; } });
+    var ac = allCats();
+    var names = ac.map(function(c){ return c.name; }).sort(function(a,b){ return (cnt[b]||0)-(cnt[a]||0); });
+    var by = {}; ac.forEach(function(c){ by[c.name]=c; });
     var h = '<option value="ALL">ALL categories ('+items.length.toLocaleString()+')</option>';
-    names.forEach(function(n){ h += '<option value="'+esc(n)+'">'+esc(n)+' ('+cnt[n].toLocaleString()+')</option>'; });
+    names.forEach(function(n){
+      h += '<option value="'+esc(n)+'">'+esc(n)+' ('+(cnt[n]||0).toLocaleString()+')</option>';
+      by[n].subs.forEach(function(x){ h += '<option value="'+esc(n+SEP+x)+'">&nbsp;&nbsp;› '+esc(x)+' ('+(scnt[n+SEP+x]||0).toLocaleString()+')</option>'; });
+    });
     $('cat').innerHTML = h; $('cat').value = curCat;
     var ch = '<button type="button" class="chip" data-c="ALL">All</button>'; names.slice(0,30).forEach(function(n){ ch += '<button type="button" class="chip" data-c="'+esc(n)+'">'+esc(n)+'</button>'; });
     $('chips').innerHTML = ch;
     if($('cat').value !== curCat){ curCat = 'ALL'; $('cat').value = 'ALL'; }
+    buildSubChips(by, scnt);
   }
-  function buildCatSelect(){
-    var names = cats.map(function(c){ return c.name; });
-    items.forEach(function(a){ if(names.indexOf(a[F.category])<0) names.push(a[F.category]); });
-    $('nCat').innerHTML = names.map(function(n){ return '<option>'+esc(n)+'</option>'; }).join('');
+  function buildSubChips(by, scnt){
+    var box = $('subchips'), cp = curCat.split(SEP), c = by && curCat!=='ALL' ? by[cp[0]] : null;
+    if(!c || !c.subs.length){ box.innerHTML=''; box.style.display='none'; return; }
+    var h = '<button type="button" class="chip sub" data-c="'+esc(c.name)+'">All '+esc(c.name)+'</button>';
+    c.subs.forEach(function(x){ h += '<button type="button" class="chip sub" data-c="'+esc(c.name+SEP+x)+'">'+esc(x)+'</button>'; });
+    box.innerHTML = h; box.style.display='';
   }
+  function buildCatSelect(){ $('nCat').innerHTML = catOptions(); }
 
   /* ---------- search / filter / sort ---------- */
   function apply(){
@@ -404,7 +466,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     var onlyMiss = $('missing').checked, onlyDup = $('dupOnly').checked, dupSet = null;
     if(onlyDup){ var cnt = {}; dupSet = {}; items.forEach(function(a){ var k=dupKey(a); cnt[k]=(cnt[k]||0)+1; }); Object.keys(cnt).forEach(function(k){ if(cnt[k]>1) dupSet[k]=1; }); }
     view = items.filter(function(a){
-      if(curCat!=='ALL' && a[F.category]!==curCat) return false;
+      if(curCat!=='ALL'){ var cp = curCat.split(SEP); if(a[F.category]!==cp[0] || (cp[1] && a[F.sub]!==cp[1])) return false; }
       if(onlyMiss && (a[F.retail]!==''||a[F.wholesale]!=='')) return false;
       if(onlyDup && !dupSet[dupKey(a)]) return false;
       for(var i=0;i<tokens.length;i++){ if(a._s.indexOf(tokens[i])<0) return false; }
@@ -421,7 +483,9 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     $('empty').style.display = view.length ? 'none':'block';
     updateSel();
     $('clr').style.display = $('q').value ? 'block':'none';
-    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){ c.classList.toggle('on', c.getAttribute('data-c')===curCat); });
+    var ac2 = {}; allCats().forEach(function(c){ ac2[c.name]=c; }); var scnt2 = {};
+    buildSubChips(ac2, scnt2);
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){ var d=c.getAttribute('data-c'); c.classList.toggle('on', c.classList.contains('sub') ? d===curCat : d===curCat.split(SEP)[0]); });
     var n = (curCat!=='ALL') + (onlyMiss?1:0) + (onlyDup?1:0) + (s!=='sheet'?1:0);
     $('fcount').textContent = n ? '('+n+' active)' : '';
   }
@@ -431,7 +495,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     var cs = $('showCost').checked ? '' : 'display:none';
     return '<tr data-i="'+idx+'"'+(sel[a[F.code]]?' class="picked"':'')+'>'+
       '<td class="code"><input type="checkbox" class="rsel"'+(sel[a[F.code]]?' checked':'')+' title="Select">'+hl(a[F.code])+'</td>'+
-      '<td data-f="category" data-l="Category">'+hl(a[F.category])+'</td>'+
+      '<td data-f="category" data-l="Category">'+hl(a[F.category])+(a[F.sub]?' <span class="subc">› '+hl(a[F.sub])+'</span>':'')+'</td>'+
       '<td data-f="name" data-l="Item name">'+hl(a[F.name])+'</td>'+
       '<td data-f="details" data-l="Details">'+hl(a[F.details])+'</td>'+
       '<td data-f="unit" data-l="Unit">'+esc(a[F.unit])+'</td>'+
@@ -459,8 +523,9 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     var tr = td.parentNode, a = view[+tr.getAttribute('data-i')], f = td.getAttribute('data-f');
     var old = a[F[f]], el;
     if(f==='category'){
+      old = a[F.category] + (a[F.sub] ? SEP+a[F.sub] : '');
       el = document.createElement('select');
-      el.innerHTML = $('nCat').innerHTML; el.value = old;
+      el.innerHTML = catOptions(); el.value = old;
     } else {
       el = document.createElement('input'); el.type = (f==='buydate'||f==='pricedate') ? 'date' : 'text'; el.value = old;
       if(f==='retail'||f==='wholesale'||f==='cost') el.setAttribute('inputmode','decimal');
@@ -485,7 +550,19 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     var tmp=document.createElement('tbody'); tmp.innerHTML = rowHtml(a, +tr.getAttribute('data-i'));
     tr.innerHTML = tmp.firstChild.innerHTML;
   }
+  function commitCat(tr, a, v, old){
+    var p = v.split(SEP), oc = a[F.category], os = a[F.sub];
+    a[F.category] = p[0]; a[F.sub] = p[1]||''; a._s = searchStr(a);
+    refreshRow(tr,a); tr.style.opacity='.55'; pending++;
+    call('setCategory', [a[F.row], a[F.code], a[F.category], a[F.sub]], function(){
+      pending = Math.max(0,pending-1); tr.style.opacity=''; refreshRow(tr,a); toast('Saved'); buildCats();
+    }, function(e){
+      pending = Math.max(0,pending-1); tr.style.opacity=''; a[F.category]=oc; a[F.sub]=os; a._s=searchStr(a); refreshRow(tr,a);
+      toast(e&&e.message?e.message:'Could not save', true);
+    });
+  }
   function commit(tr, a, f, v, old){
+    if(f==='category'){ commitCat(tr, a, v, old); return; }
     var isNum = (f==='retail'||f==='wholesale'||f==='cost');
     if(isNum && v!==''){
       var n = parseFloat(v.replace(/,/g,''));
@@ -493,7 +570,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       v = n;
     }
     if(f==='name' && v===''){ toast('Name cannot be empty.', true); refreshRow(tr,a); return; }
-    a[F[f]] = v; a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' '));
+    a[F[f]] = v; a._s = searchStr(a);
     refreshRow(tr,a); tr.style.opacity='.55'; pending++;
     send(false);
     function send(force){
@@ -522,7 +599,8 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   }
   function saveAdd(e){
     e.preventDefault();
-    var o = { category:$('nCat').value, name:$('nName').value.trim(), details:$('nDet').value.trim(), unit:$('nUnit').value.trim(),
+    var cv = $('nCat').value.split(SEP);
+    var o = { category:cv[0], sub:cv[1]||'', name:$('nName').value.trim(), details:$('nDet').value.trim(), unit:$('nUnit').value.trim(),
               retail:$('nRet').value.trim(), wholesale:$('nWho').value.trim(), cost:$('nCost').value.trim(), buydate:$('nBuy').value, notes:$('nNote').value.trim() };
     if(!o.name){ toast('Please type an item name.', true); return; }
     ['retail','wholesale','cost'].forEach(function(k){ if(o[k]!==''){ var n=parseFloat(o[k].replace(/,/g,'')); o[k]=isFinite(n)?n:''; } });
@@ -536,12 +614,53 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
         return;
       }
       $('nSave').disabled = false; $('dlg').close();
-      a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' '));
+      a._s = searchStr(a);
       items.push(a); buildCats();
       $('q').value = a[F.code]; apply(); toast('Added '+a[F.code]);
     }, function(err){ $('nSave').disabled=false; toast(err&&err.message?err.message:'Could not add', true); });
     }
   }
+
+  /* ---------- manage categories (owner) ---------- */
+  function renderCats(){
+    var cnt = {}, scnt = {}; items.forEach(function(a){ cnt[a[F.category]]=(cnt[a[F.category]]||0)+1; if(a[F.sub]){ var k=a[F.category]+SEP+a[F.sub]; scnt[k]=(scnt[k]||0)+1; } });
+    var h = '';
+    allCats().forEach(function(c){
+      h += '<div class="mcat"><div class="mrow"><b>'+esc(c.name)+'</b><span class="cnt">'+(cnt[c.name]||0).toLocaleString()+' items</span><span class="pre">Code: '+esc(c.prefix||'—')+'</span>'+
+           '<span class="sp"><button type="button" class="mb" data-a="ren" data-c="'+esc(c.name)+'">Rename</button><button type="button" class="mb" data-a="pre" data-c="'+esc(c.name)+'">Code</button><button type="button" class="mb del" data-a="del" data-c="'+esc(c.name)+'">Delete</button></span></div>'+
+           '<div class="subs">';
+      c.subs.forEach(function(x){
+        h += '<div class="srow">› '+esc(x)+' <span class="cnt">'+(scnt[c.name+SEP+x]||0).toLocaleString()+' items</span><span class="sp"><button type="button" class="mb" data-a="rens" data-c="'+esc(c.name)+'" data-s="'+esc(x)+'">Rename</button><button type="button" class="mb del" data-a="dels" data-c="'+esc(c.name)+'" data-s="'+esc(x)+'">Delete</button></span></div>';
+      });
+      h += '<div class="addsub"><input placeholder="New sub category of '+esc(c.name)+'" data-for="'+esc(c.name)+'"><button type="button" data-a="adds" data-c="'+esc(c.name)+'">+ Add</button></div></div></div>';
+    });
+    $('catBody').innerHTML = h || '<div class="mnote" style="padding:12px">No categories yet. Add one above.</div>';
+  }
+  function manage(action, args, okMsg){
+    call(action, args, function(){ load(function(){ renderCats(); toast(okMsg||'Saved'); }); }, function(e){ toast(e&&e.message?e.message:'Could not save', true); });
+  }
+  function openCats(){ if(role!=='owner') return; renderCats(); $('mcName').value=''; $('mcPrefix').value=''; $('catDlg').showModal(); }
+  $('manageBtn').addEventListener('click', openCats);
+  $('mcClose').addEventListener('click', function(){ $('catDlg').close(); });
+  $('mcAdd').addEventListener('click', function(){
+    var n = $('mcName').value.trim(), p = $('mcPrefix').value.trim();
+    if(!n){ toast('Type a category name.', true); return; }
+    manage('addCategory', [n, p], 'Category added'); $('mcName').value=''; $('mcPrefix').value='';
+  });
+  $('catBody').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-a]'); if(!b) return;
+    var a = b.getAttribute('data-a'), c = b.getAttribute('data-c'), x = b.getAttribute('data-s'), v;
+    if(a==='ren'){ v = prompt('New name for category "'+c+'":', c); if(v!==null && v.trim() && v.trim()!==c) manage('renameCategory', [c, v.trim()], 'Renamed – items updated'); }
+    else if(a==='pre'){ v = prompt('Item-code prefix for "'+c+'" (2–5 letters). Only new items use it; existing codes stay the same.'); if(v!==null && v.trim()) manage('setCategoryPrefix', [c, v.trim()], 'Code prefix changed'); }
+    else if(a==='del'){ if(confirm('Delete category "'+c+'" and its sub categories?\n\nOnly possible when no items use it.')) manage('deleteCategory', [c], 'Category deleted'); }
+    else if(a==='rens'){ v = prompt('New name for sub category "'+x+'":', x); if(v!==null && v.trim() && v.trim()!==x) manage('renameSub', [c, x, v.trim()], 'Renamed – items updated'); }
+    else if(a==='dels'){ if(confirm('Delete sub category "'+x+'" of '+c+'?\n\nOnly possible when no items use it.')) manage('deleteSub', [c, x], 'Sub category deleted'); }
+    else if(a==='adds'){ var inp = b.parentNode.querySelector('input'); var n = inp.value.trim(); if(!n){ toast('Type a sub category name.', true); return; } manage('addSub', [c, n], 'Sub category added'); }
+  });
+  $('subchips').addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if(!c) return;
+    curCat = c.getAttribute('data-c'); $('cat').value = curCat; apply();
+  });
 
   /* ---------- bulk price update ---------- */
   var BF = {retail:'retail', wholesale:'wholesale', cost:'cost'};
@@ -599,7 +718,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   function openBulk(){
     if(role!=='owner') return;
     var f = [];
-    if(curCat!=='ALL') f.push('category '+curCat);
+    if(curCat!=='ALL') f.push('category '+catLabel(curCat));
     if($('q').value.trim()) f.push('search "'+$('q').value.trim()+'"');
     if($('missing').checked) f.push('missing price only');
     var ns = selCount();
@@ -636,7 +755,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   function stamp(){ var d=new Date(); $('sync').textContent='· updated '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2); }
   function busy(){
     var ae = document.activeElement;
-    return pending>0 || $('dlg').open || $('bulkDlg').open || (ae && ae.classList && ae.classList.contains('cell-in'));
+    return pending>0 || $('dlg').open || $('bulkDlg').open || $('catDlg').open || (ae && ae.classList && ae.classList.contains('cell-in'));
   }
   function silentRefresh(){
     if(!pin || document.hidden || busy()) return;
@@ -647,7 +766,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       if(sg===lastSig && cg===lastCats) return;               // nothing changed: leave the screen alone
       lastSig = sg; lastCats = cg;
       var keep = shown;
-      items = d.items.map(function(a){ a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' ')); return a; });
+      items = d.items.map(function(a){ a._s = searchStr(a); return a; });
       cats = d.cats || [];
       buildCats(); buildCatSelect(); apply();
       while(shown<keep && shown<view.length) render();        // keep the same number of rows on screen
