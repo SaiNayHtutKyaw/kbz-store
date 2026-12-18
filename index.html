@@ -105,6 +105,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 
 /* ---------- phone layout: compact cards ---------- */
 .fab{display:none}
+.morec,.chips{display:none}
 #sync{color:var(--muted);font-size:12px;font-weight:500;margin-left:8px}
 @media(max-width:700px){
   .ro td[data-f]:empty::after{content:none}
@@ -131,30 +132,48 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   tbody tr,tbody tr:nth-child(even){display:flex;flex-wrap:wrap;align-items:center;gap:6px 6px;background:#fff;border-radius:12px;box-shadow:0 1px 4px rgba(31,56,100,.12);padding:12px 12px 10px;margin-bottom:8px}
   tbody tr:hover{background:#fff}
   tbody td{display:block;border:0;padding:0;min-height:0}
-  td[data-f]:empty{min-height:20px}
-  td[data-f]:empty::before{display:none}
-  td[data-f]:empty::after{content:"+ " attr(data-l);color:#b0bacb;font-size:12px;font-weight:500}
-  td:nth-child(3){order:1;flex:0 0 100%;font-size:17px;font-weight:600;line-height:1.55;margin-bottom:2px}
-  td:nth-child(1){order:2;font-size:12px}
-  td:nth-child(2){order:3;font-size:11px;background:#eef2f7;color:var(--muted);border-radius:999px;padding:2px 9px}
-  td:nth-child(4){order:4;font-size:12px;color:var(--text);border:1px solid var(--line);border-radius:999px;padding:1px 9px}
-  td:nth-child(4):empty,td:nth-child(5):empty{border-style:dashed}
-  td:nth-child(5){order:5;font-size:12px;color:var(--muted);border:1px solid transparent;padding:1px 4px}
+  tbody tr{position:relative}
+  tbody tr.picked{background:#fff8e1}
+  tbody td{min-width:0}
+  /* --- always visible --- */
   tbody tr::before{content:"";order:6;flex:0 0 100%;height:0}
-  td:nth-child(9),td:nth-child(10),td:nth-child(7){margin-top:6px;border-radius:10px;padding:7px 12px;font-size:18px;text-align:left;flex:1 1 calc(50% - 6px);min-width:0}
-  td:nth-child(9){order:7}
+  td:nth-child(3){order:1;flex:0 0 100%;font-size:18px;font-weight:700;line-height:1.5;padding-right:30px;color:var(--navy)}
+  td:nth-child(2){order:2;font-size:12px;font-weight:600;background:#e3ecfb;color:#1f3864;border-radius:6px;padding:2px 8px}
+  td:nth-child(4){order:3;font-size:14px;color:var(--text);font-weight:500}
+  td:nth-child(5){order:4;font-size:13px;color:var(--muted)}
+  td:nth-child(5):not(:empty)::before{content:"· ";}
+  td:nth-child(1){order:5;font-size:11px;color:#8a97ab;margin-left:auto;font-weight:600}
+  td:nth-child(1) .rsel{position:absolute;top:12px;right:12px;width:22px;height:22px;margin:0}
+  td:nth-child(9),td:nth-child(10){order:7;margin-top:8px;border-radius:10px;padding:8px 12px;font-size:20px;font-weight:700;text-align:left;flex:1 1 calc(50% - 6px)}
   td:nth-child(10){order:8}
-  td:nth-child(7){order:9;font-size:16px}
-  td:nth-child(6){order:10;margin-top:6px;border-radius:10px;padding:7px 12px;font-size:15px;background:#f3f3f3;color:#555;flex:1 1 calc(50% - 6px);min-width:0}
-  td:nth-child(8){order:11;flex:0 0 100%;font-size:12px;color:var(--muted);margin-top:2px}
-  td.delc{order:13;flex:0 0 100%;text-align:right;width:auto;margin-top:2px}
-  td:nth-child(11){order:12;flex:0 0 100%;font-size:13px;color:var(--muted);margin-top:4px}
   td.num{background:#eef7ee;color:var(--green)}
-  td.num.miss{background:#fff;border:1px dashed #cdd6e2;color:#9aa6b8;font-weight:500}
-  td.num.cost{background:#f3f3f3;color:#555}
-  td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:var(--muted);font-weight:600;line-height:1.2}
-  td:nth-child(2)[data-l]::before,td:nth-child(3)[data-l]::before,td:nth-child(4)[data-l]::before,td:nth-child(5)[data-l]::before{display:none}
-  td:nth-child(8)::before,td:nth-child(11)::before{display:inline;margin-right:6px}
+  td.num.miss{background:#fff8e6;color:#b26a00;font-size:15px;font-weight:600;border:1px dashed #f0c36d}
+  td:nth-child(9)::before,td:nth-child(10)::before{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;opacity:.75;content:attr(data-l)}
+  td:nth-child(11){order:9;flex:0 0 100%;font-size:13px;color:#5b6678;font-style:italic;margin-top:4px}
+  td:nth-child(11):empty{display:none}
+  td:nth-child(11):not(:empty)::before{content:"Note: ";font-style:normal;font-weight:600}
+  td.morec{display:block;order:20;flex:0 0 100%;margin-top:6px}
+  .morb{width:100%;background:#f3f6fb;border:0;border-radius:8px;padding:8px;color:var(--blue);font-weight:600;font-size:13px}
+  /* --- hidden until "More details" --- */
+  tr:not(.open) td:nth-child(6),tr:not(.open) td:nth-child(7),tr:not(.open) td:nth-child(8),tr:not(.open) td.delc,tr:not(.open) td:nth-child(5):empty,tr:not(.open) td:nth-child(4):empty{display:none}
+  tr.open td:nth-child(6),tr.open td:nth-child(7),tr.open td:nth-child(8),tr.open td:nth-child(11),tr.open td:nth-child(5),tr.open td:nth-child(4){display:flex}
+  tr.open td:nth-child(6){order:10}tr.open td:nth-child(7){order:11}tr.open td:nth-child(8){order:12}
+  tr.open td:nth-child(11){order:13}
+  tr.open td.delc{order:14;display:block}
+  tr.open td:nth-child(6),tr.open td:nth-child(7),tr.open td:nth-child(8),tr.open td:nth-child(11){flex:0 0 100%;justify-content:space-between;align-items:baseline;border-top:1px solid #eef1f6;padding:9px 2px;margin:0;font-size:15px;font-style:normal;color:var(--text);background:none;border-radius:0;font-weight:500;text-align:right}
+  tr.open td:nth-child(6)::before,tr.open td:nth-child(7)::before,tr.open td:nth-child(8)::before,tr.open td:nth-child(11)::before{content:attr(data-l);font-size:13px;color:var(--muted);font-weight:600;font-style:normal}
+  tr.open td:nth-child(5)::before{content:"Unit:\00a0"}
+  td.delc .delb{white-space:nowrap;display:inline-flex;align-items:center;gap:4px;padding:6px 10px}
+  tr.open td[data-f]:empty::after{content:"Tap to add";color:#9aa6b8;font-size:13px;font-weight:500}
+  .ro tr.open td[data-f]:empty::after{content:"—"}
+  tr.open td:nth-child(5):empty,tr.open td:nth-child(4):empty{display:inline-block}
+  tr.open td:nth-child(4):empty::before{content:"Details: "}
+  td.delc{text-align:right}
+  /* --- category chips --- */
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 8px;margin:0 -10px;padding-left:10px;padding-right:10px;-webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--navy);border-radius:999px;padding:7px 13px;font-size:14px;font-weight:600;white-space:nowrap}
+  .chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
   td .cell-in{font-size:16px;padding:9px}
   .fab{display:flex;position:fixed;right:16px;bottom:18px;width:56px;height:56px;border-radius:50%;border:0;background:#f4b400;color:#1b2433;font-size:30px;align-items:center;justify-content:center;box-shadow:0 6px 16px rgba(0,0,0,.3);z-index:30}
   .g{grid-template-columns:1fr}
@@ -172,9 +191,11 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
 <main>
   <div class="searchbox">
     <span class="ico">&#128269;</span>
-    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="ကုန်ပစ္စည်း ရှာရန် ရိုက်ပါ… (အမည်၊ အမျိုးအစား၊ ကုဒ်၊ အရွယ်အစား)">
+    <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Search items · ကုန်ပစ္စည်း ရှာရန်…">
     <button class="clr" id="clr" title="Clear">&#10005;</button>
   </div>
+
+  <div class="chips" id="chips"></div>
 
   <div class="filters">
     <button class="ftoggle" id="ftoggle" type="button"><span>&#9776; Filters <span id="fcount"></span></span><span>&#9662;</span></button>
@@ -215,7 +236,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       </tr></thead>
       <tbody id="tb"></tbody>
     </table>
-    <div class="empty" id="empty" style="display:none">No items found.</div>
+    <div class="empty" id="empty" style="display:none">No items found. Try a shorter word, or tap “All” to see every category.</div>
   </div>
   <button class="more" id="more" style="display:none"></button>
 </main>
@@ -365,6 +386,8 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     var h = '<option value="ALL">ALL categories ('+items.length.toLocaleString()+')</option>';
     names.forEach(function(n){ h += '<option value="'+esc(n)+'">'+esc(n)+' ('+cnt[n].toLocaleString()+')</option>'; });
     $('cat').innerHTML = h; $('cat').value = curCat;
+    var ch = '<button type="button" class="chip" data-c="ALL">All</button>'; names.slice(0,30).forEach(function(n){ ch += '<button type="button" class="chip" data-c="'+esc(n)+'">'+esc(n)+'</button>'; });
+    $('chips').innerHTML = ch;
     if($('cat').value !== curCat){ curCat = 'ALL'; $('cat').value = 'ALL'; }
   }
   function buildCatSelect(){
@@ -398,6 +421,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     $('empty').style.display = view.length ? 'none':'block';
     updateSel();
     $('clr').style.display = $('q').value ? 'block':'none';
+    Array.prototype.forEach.call(document.querySelectorAll('.chip'), function(c){ c.classList.toggle('on', c.getAttribute('data-c')===curCat); });
     var n = (curCat!=='ALL') + (onlyMiss?1:0) + (onlyDup?1:0) + (s!=='sheet'?1:0);
     $('fcount').textContent = n ? '('+n+' active)' : '';
   }
@@ -417,7 +441,8 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       '<td data-f="retail" data-l="Retail" class="num'+(rm?' miss':'')+'">'+(rm?'—':fmt(a[F.retail]))+'</td>'+
       '<td data-f="wholesale" data-l="Wholesale" class="num'+(wm?' miss':'')+'">'+(wm?'—':fmt(a[F.wholesale]))+'</td>'+
       '<td data-f="notes" data-l="Notes">'+hl(a[F.notes])+'</td>'+
-      '<td class="delc"><button type="button" class="delb" title="Delete this item">&#128465; Delete</button></td></tr>';
+      '<td class="delc"><button type="button" class="delb" title="Delete this item">&#128465; Delete</button></td>'+
+      '<td class="morec"><button type="button" class="morb">More details &#9662;</button></td></tr>';
   }
   function render(){
     var end = Math.min(shown+PAGE, view.length), h = '';
@@ -652,6 +677,8 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   $('more').addEventListener('click', render);
   $('reload').addEventListener('click', load);
   $('tb').addEventListener('click', function(e){
+    var mb = e.target.closest('.morb');
+    if(mb){ var tr0 = mb.closest('tr'); var op = tr0.classList.toggle('open'); mb.innerHTML = op ? 'Hide details &#9652;' : 'More details &#9662;'; return; }
     var db = e.target.closest('.delb');
     if(db){
       if(role!=='owner') return;
@@ -673,6 +700,10 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
   window.addEventListener('scroll', function(){          // phone layout scrolls the whole page
     if(shown<view.length && getComputedStyle($('wrap')).overflow==='visible' &&
        window.innerHeight+window.scrollY>=document.body.offsetHeight-300) render();
+  });
+  $('chips').addEventListener('click', function(e){
+    var c = e.target.closest('.chip'); if(!c) return;
+    curCat = c.getAttribute('data-c'); $('cat').value = curCat; apply(); window.scrollTo(0,0);
   });
   $('tb').addEventListener('change', function(e){
     var cb = e.target.closest('.rsel'); if(!cb) return;
