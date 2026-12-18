@@ -7,13 +7,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600&family=Inter:wght@400;500;600&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --brand:#0e5a64;--brand-dark:#0a444c;--cta:#f2a900;--cta-hover:#ffb920;
-  --bg:#f7f3ea;--card:#fff;--raised:#f1ece0;
+  --brand:#1f3864;--brand-dark:#162a4d;--cta:#f4b400;--cta-hover:#ffc933;
+  --bg:#f4f6fb;--card:#fff;--raised:#eef1f7;
   --line:rgba(40,30,10,.14);--line2:rgba(40,30,10,.08);
   --text:#1d1a14;--text2:#4a4538;--muted:#6f685a;
-  --retail-bg:#e1f3e8;--retail:#0f5c33;--whole-bg:#dcecfa;--whole:#0f4a7a;--cost-bg:#ece8de;
+  --retail-bg:#e1f3e8;--retail:#0f5c33;--whole-bg:#dcecfa;--whole:#0f4a7a;--cost-bg:#eceef3;
   --warn-bg:#fff0c9;--warn:#8a4b00;--danger:#c62828;
-  --accent:var(--brand);--accent-soft:rgba(14,90,100,.10);
+  --accent:var(--brand);--accent-soft:rgba(31,56,100,.10);
   --ease:cubic-bezier(.2,0,0,1);
   --mono:"Fira Code",ui-monospace,Menlo,Consolas,monospace;
   --cb:#ebe6dc;--cf:#59482d;--cr:#a58b5a;
@@ -69,7 +69,7 @@ main{max-width:1440px;margin:0 auto;padding:20px 24px 64px}
 .chips{display:flex;gap:8px;overflow-x:auto;margin:0 0 12px;padding:0 0 4px;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;min-height:40px;border:1px solid transparent;background:var(--cb);color:var(--cf);border-radius:999px;padding:0 16px;font-size:15px;font-weight:600;white-space:nowrap;transition:background-color .15s var(--ease)}
-.chip.all{background:#e8e3d6;color:var(--text)}
+.chip.all{background:#e3e8f2;color:var(--text)}
 .chip.on{background:var(--cr);color:#fff}
 .chip.all.on{background:var(--brand);color:#fff}
 .chip .cn{font-weight:400;opacity:.75;margin-left:4px;font-variant-numeric:tabular-nums}
@@ -83,8 +83,8 @@ table{border-collapse:collapse;width:100%;min-width:1000px}
 thead th{position:sticky;top:0;background:var(--brand);color:#fff;text-align:left;padding:12px;font-weight:600;font-size:13px;z-index:5;white-space:nowrap}
 thead th small{display:block;font-weight:400;font-size:12px;opacity:.85}
 tbody td{padding:12px;border-bottom:1px solid var(--line2);vertical-align:top}
-tbody tr:nth-child(even){background:#fcfaf5}
-tbody tr:hover{background:#fff7de}
+tbody tr:nth-child(even){background:#fafbfd}
+tbody tr:hover{background:#fff8dc}
 tbody td:first-child{box-shadow:inset 6px 0 0 var(--cr);padding-left:18px}
 tbody td:nth-child(3){min-width:200px;font-weight:500}
 tbody td:nth-child(4){min-width:120px}
@@ -125,7 +125,7 @@ mark{background:#ffe066;color:inherit;border-radius:3px;padding:0 2px}
 
 /* ---------- dialogs ---------- */
 dialog{border:0;border-radius:18px;padding:0;width:min(520px,94vw);box-shadow:0 16px 48px rgba(0,0,0,.25);color:var(--text);background:var(--card)}
-dialog::backdrop{background:rgba(20,40,44,.55)}
+dialog::backdrop{background:rgba(20,30,50,.55)}
 dialog form{padding:24px}
 dialog h2{margin:0 0 16px;color:var(--brand);font-size:20px;font-weight:600}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:12px}
