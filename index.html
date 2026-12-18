@@ -456,7 +456,13 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     if(f==='name' && v===''){ toast('Name cannot be empty.', true); refreshRow(tr,a); return; }
     a[F[f]] = v; a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' '));
     refreshRow(tr,a); tr.style.opacity='.55'; pending++;
-    call('updateCell', [a[F.row], a[F.code], f, v], function(res){
+    send(false);
+    function send(force){
+    call('updateCell', [a[F.row], a[F.code], f, v, force], function(res){
+      if(res && res.warning){
+        if(confirm(res.warning+'\n\nAdd the same name anyway?')){ send(true); return; }
+        pending = Math.max(0,pending-1); tr.style.opacity=''; a[F[f]]=old; refreshRow(tr,a); return;
+      }
       pending = Math.max(0,pending-1); tr.style.opacity='';
       if(res && res.updated!==undefined) a[F.updated]=res.updated;
       refreshRow(tr,a); toast('Saved');
@@ -465,6 +471,7 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
       pending = Math.max(0,pending-1); tr.style.opacity=''; a[F[f]]=old; refreshRow(tr,a);
       toast(e&&e.message?e.message:'Could not save', true);
     });
+    }
   }
 
   /* ---------- add item ---------- */
@@ -481,12 +488,20 @@ dialog input,dialog select{width:100%;font:inherit;padding:9px 10px;border:1px s
     if(!o.name){ toast('Please type an item name.', true); return; }
     ['retail','wholesale','cost'].forEach(function(k){ if(o[k]!==''){ var n=parseFloat(o[k].replace(/,/g,'')); o[k]=isFinite(n)?n:''; } });
     $('nSave').disabled = true;
-    call('addItem', [o], function(a){
+    sendAdd(false);
+    function sendAdd(force){
+    call('addItem', [o, force], function(a){
+      if(a && a.warning){
+        $('nSave').disabled = false;
+        if(confirm(a.warning+'\n\nAdd the same name anyway?')){ $('nSave').disabled = true; sendAdd(true); }
+        return;
+      }
       $('nSave').disabled = false; $('dlg').close();
       a._s = norm([a[F.code],a[F.category],a[F.name],a[F.details],a[F.notes]].join(' '));
       items.push(a); buildCats();
       $('q').value = a[F.code]; apply(); toast('Added '+a[F.code]);
     }, function(err){ $('nSave').disabled=false; toast(err&&err.message?err.message:'Could not add', true); });
+    }
   }
 
   /* ---------- bulk price update ---------- */
